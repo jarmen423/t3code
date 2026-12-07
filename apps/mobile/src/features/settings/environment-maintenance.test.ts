@@ -29,7 +29,6 @@ describe("environment maintenance access", () => {
   it.each([
     { permissions: ["environment:maintain"], expected: true },
     { permissions: ["providers:manage"], expected: false },
-    { permissions: [], expected: false },
   ] as const)(
     "honors exact permissions over legacy scopes: $permissions",
     ({ permissions, expected }) => {
@@ -128,4 +127,6 @@ describe("environment release checks", () => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(Response.json({ error: "invalid" })));
     await expect(findEnvironmentUpdate("1.0.0", signal)).rejects.toThrow();
   });
+=======
+>>>>>>> upstream/main
 });

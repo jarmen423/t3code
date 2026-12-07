@@ -1,11 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
 
-import {
-  getProviderIdentityDraft,
-  resolveAcpRegistryWizardNavigation,
-  resolveWizardNavigation,
-  updateProviderIdentityDraft,
-} from "./AddProviderInstanceDialog.logic";
+import { resolveWizardNavigation } from "./AddProviderInstanceDialog.logic";
 
 describe("resolveWizardNavigation", () => {
   const invalidId = { instanceIdError: "Instance ID is required." };
@@ -71,4 +66,6 @@ describe("ACP Registry wizard", () => {
       instanceIdOverride: "acpRegistry_gemini_cli",
     });
   });
+=======
+>>>>>>> upstream/main
 });
