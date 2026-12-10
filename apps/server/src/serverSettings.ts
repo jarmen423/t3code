@@ -707,9 +707,6 @@ const HISTORY_RESTORED_DRIVERS: ReadonlySet<ProviderDriverKind> = new Set(
   ["cursor", "grok", "hermes", "devin", "opencode"].map((driver) =>
     ProviderDriverKind.make(driver),
   ),
-=======
-  ["cursor", "opencode"].map((driver) => ProviderDriverKind.make(driver)),
->>>>>>> upstream/main
 );
 
 function migrateLegacyProviderSettings(
@@ -1115,21 +1112,13 @@ const make = Effect.gen(function* () {
         provider_name AS "providerName",
         provider_instance_id AS "providerInstanceId"
       FROM projection_thread_sessions
-<<<<<<< HEAD
       WHERE provider_name IN ('cursor', 'grok', 'hermes', 'devin', 'opencode')
-=======
-      WHERE provider_name IN ('cursor', 'opencode')
->>>>>>> upstream/main
       UNION
       SELECT DISTINCT
         provider_name AS "providerName",
         provider_instance_id AS "providerInstanceId"
       FROM provider_session_runtime
-<<<<<<< HEAD
       WHERE provider_name IN ('cursor', 'grok', 'hermes', 'devin', 'opencode')
-=======
-      WHERE provider_name IN ('cursor', 'opencode')
->>>>>>> upstream/main
     `.pipe(
       NodeSqliteClient.readOnly,
       Effect.mapError(

@@ -51,8 +51,6 @@
     "@t3tools/provider-fx": "workspace:*",
     "@t3tools/provider-grok": "workspace:*",
     "@t3tools/provider-hermes": "workspace:*",
-=======
->>>>>>> upstream/main
     "@t3tools/provider-kiro": "workspace:*",
     "@t3tools/provider-muse": "workspace:*",
     "@t3tools/provider-opencode": "workspace:*",

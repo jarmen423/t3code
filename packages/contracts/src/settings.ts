@@ -1976,10 +1976,6 @@ export const providerInstanceConfigEnabledFlag = (config: unknown): boolean | un
 const DEFAULT_DISABLED_PROVIDER_DRIVERS: ReadonlySet<ProviderDriverKind> = new Set(
   ["cursor", "grok", "hermes", "devin", "fx", "kiro", "muse", "pi", "opencode", "antigravity"].map(
     (driver) => ProviderDriverKind.make(driver),
-=======
-  ["cursor", "fx", "kiro", "muse", "pi", "opencode", "antigravity"].map((driver) =>
-    ProviderDriverKind.make(driver),
->>>>>>> upstream/main
   ),
 );
 

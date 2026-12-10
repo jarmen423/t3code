@@ -34,8 +34,6 @@ import {
   serviceLauncherLockPath,
   serviceTaskName,
   stateDirOwned,
-=======
->>>>>>> upstream/main
   writeServiceState,
 } from "./serviceLauncher.ts";
 import {
@@ -882,6 +880,37 @@ process.exit(0);
         assert.strictEqual(yield* fs.readFileString(startsPath), "1.1.0\n1.0.0\n");
         assert.strictEqual(yield* fs.readFileString(databasePath), "written by the other owner");
       }),
+  );
+
+  it.effect("treats the T3 home as owned while the lock or a pre-lock server holds it", () =>
+    Effect.gen(function* () {
+      const fs = yield* FileSystem.FileSystem;
+      const path = yield* Path.Path;
+      const root = yield* fs.makeTempDirectoryScoped({ prefix: "t3-service-owned-" });
+      const stateDir = path.join(root, "userdata");
+      const recordPath = path.join(stateDir, "server-runtime.json");
+      yield* fs.makeDirectory(stateDir, { recursive: true });
+      assert.isFalse(yield* Effect.promise(() => stateDirOwned(root)));
+
+      using owner = new NodeSqlite.DatabaseSync(path.join(stateDir, "server-owner.sqlite"));
+      owner.exec("BEGIN EXCLUSIVE;");
+      assert.isTrue(yield* Effect.promise(() => stateDirOwned(root)));
+      owner.close();
+
+      const record = { version: 1, pid: process.pid, port: 1, origin: "", startedAt: "" };
+      yield* fs.writeFileString(recordPath, JSON.stringify(record));
+      assert.isTrue(yield* Effect.promise(() => stateDirOwned(root)));
+      yield* fs.writeFileString(recordPath, JSON.stringify({ ...record, ownerId: "lock-aware" }));
+      assert.isFalse(yield* Effect.promise(() => stateDirOwned(root)));
+      // This process started after 1970, so its PID was reused since that record.
+      yield* fs.writeFileString(
+        recordPath,
+        JSON.stringify({ ...record, startedAt: "1970-01-01T00:00:00Z" }),
+      );
+      assert.isFalse(yield* Effect.promise(() => stateDirOwned(root)));
+      yield* fs.writeFileString(recordPath, JSON.stringify({ ...record, pid: 2 ** 22 + 1 }));
+      assert.isFalse(yield* Effect.promise(() => stateDirOwned(root)));
+    }),
   );
 
   const commitUpdate = (

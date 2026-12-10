@@ -747,12 +747,8 @@ export function AddProviderInstanceDialog({
                   }
                 />
                 <SettingsRow
-                  title={gt("Accent color")}
-                  description={gt("Optional marker shown in the picker.")}
-=======
                   title={gt`Accent color`}
                   description={gt`Optional marker shown in the picker.`}
->>>>>>> upstream/main
                   control={
                     <ProviderAccentColorPicker
                       displayName={label || driverOption.label}

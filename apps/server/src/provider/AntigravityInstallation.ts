@@ -841,36 +841,6 @@ export const makeAntigravityInstallation = Effect.fn("AntigravityInstallation.ma
     },
   );
 
-  const resolveOverride = Effect.fn("AntigravityInstallation.resolveOverride")(function* (
-    override: string,
-    processEnvironment: NodeJS.ProcessEnv,
-  ) {
-    // Resolve an external CLI outside versions/ without taking the managed lock so a read-only
-    // managed parent never blocks unrelated overrides.
-    for (const candidate of yield* commandCandidates(override, processEnvironment)) {
-      if (!(yield* executableFile(candidate))) continue;
-      const realExecutablePath = yield* fs.realPath(candidate).pipe(Effect.option);
-      if (Option.isNone(realExecutablePath)) continue;
-      if (yield* isManagedVersionCandidate(realExecutablePath.value)) break;
-      if (!isAntigravityCli(candidate, realExecutablePath.value)) continue;
-      return {
-        executablePath: candidate,
-        source: "override" as const,
-        version: null,
-        managedVersionDirectory: null,
-      } satisfies AntigravityExecutable;
-    }
-    // Wait on the managed lock before concluding an override into versions/ is missing,
-    // because a concurrent repair temporarily displaces the release directory.
-    if (yield* fs.exists(managedDirectory)) {
-      return yield* withManagedLock(
-        "resolve",
-        resolveOverrideUnlocked(override, processEnvironment),
-      );
-    }
-    return yield* resolveOverrideUnlocked(override, processEnvironment);
-  });
-
   const resolvePath = Effect.fn("AntigravityInstallation.resolvePath")(function* (
     processEnvironment: NodeJS.ProcessEnv,
   ) {
@@ -914,6 +884,51 @@ export const makeAntigravityInstallation = Effect.fn("AntigravityInstallation.ma
     }
     const fallback = incompatible ?? unversioned;
     return fallback === null ? null : { _tag: "incompatible" as const, executable: fallback };
+  });
+
+  const fromExternal = Effect.fn("AntigravityInstallation.fromExternal")(function* (
+    candidate: string,
+    source: "override" | "path",
+  ) {
+    if (!(yield* executableFile(candidate))) return null;
+    const executablePath = yield* fs.realPath(candidate);
+    const directory = path.dirname(executablePath);
+    if (yield* isManagedVersionCandidate(executablePath)) {
+      const installed = yield* completedRelease(path.basename(directory));
+      return { ...installed, source };
+    }
+    // Keep launcher symlinks intact: version-manager shims dispatch by their invoked name.
+    if (!isAntigravityCli(candidate, executablePath)) return null;
+    return {
+      executablePath: candidate,
+      source,
+      version: null,
+      managedVersionDirectory: null,
+    } satisfies AntigravityExecutable;
+  });
+
+  // Resolve a verified external CLI outside versions/ without taking the managed lock, so a
+  // read-only managed parent or active repair does not block unrelated external executables.
+  const findVerifiedExternal = Effect.fn("AntigravityInstallation.findVerifiedExternal")(function* (
+    candidates: ReadonlyArray<string>,
+    source: "override" | "path",
+  ) {
+    for (const candidate of candidates) {
+      if (!(yield* executableFile(candidate))) continue;
+      const resolved = yield* fs.realPath(candidate).pipe(Effect.option);
+      if (Option.isNone(resolved)) return null;
+      const executablePath = resolved.value;
+      if (yield* isManagedVersionCandidate(executablePath)) return null;
+      if (isAntigravityCli(candidate, executablePath)) {
+        return {
+          executablePath: candidate,
+          source,
+          version: null,
+          managedVersionDirectory: null,
+        } satisfies AntigravityExecutable;
+      }
+    }
+    return null;
   });
 
   const resolve: AntigravityInstallationService["resolve"] = Effect.fn(
@@ -974,21 +989,6 @@ export const makeAntigravityInstallation = Effect.fn("AntigravityInstallation.ma
             return yield* cause;
           }),
         ),
-=======
-      if (override) {
-        return yield* resolveOverride(override, processEnvironment);
-      }
-      const fromPath = yield* resolvePath(processEnvironment);
-      if (fromPath?._tag === "compatible") return fromPath.executable;
-      const managed = yield* resolveManaged();
-      if (managed !== null) return managed;
-      if (fromPath !== null) return fromPath.executable;
-      return yield* installationError(
-        "resolve",
-        supported
-          ? "Antigravity ACP runtime is not installed. Install it in this environment's provider settings or set a custom ACP executable path. The Antigravity app, IDE, and CLI are separate installations."
-          : `Google does not publish an Antigravity runtime for ${platform}-${arch}. Use a supported environment or a custom executable.`,
->>>>>>> upstream/main
       );
     },
     Effect.mapError(

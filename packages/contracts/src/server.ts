@@ -26,16 +26,12 @@ import { EditorId, FileManagerRevealKind, RemoteOpenTarget } from "./editor.ts";
 import { ManagedPolicySummary } from "./managedPolicy.ts";
 import { ModelCapabilities, ModelCapabilityProfiles, ProviderOptionDescriptor } from "./model.ts";
 import { RuntimeMode } from "./providerPolicy.ts";
+import { HostPressure } from "./resourceTelemetry.ts";
 import {
   ProviderDriverKind,
   ProviderInstanceIcon,
   ProviderInstanceId,
 } from "./providerInstance.ts";
-import { ServerProviderUsageLimits, UsageLimitSourceSnapshots } from "./providerUsageLimits.ts";
-import { ServerSettings } from "./settings.ts";
-=======
-import { HostPressure } from "./resourceTelemetry.ts";
-import { ProviderDriverKind, ProviderInstanceId } from "./providerInstance.ts";
 import {
   ServerProviderUsageLimits,
   type UsageLimitSourceSnapshot,
@@ -48,7 +44,6 @@ import {
   SparseServerSettings,
   decodeSparseServerSettings,
 } from "./settings.ts";
->>>>>>> upstream/main
 import { DesktopUpdateChannelSchema } from "./ipc.ts";
 
 const KeybindingsMalformedConfigIssue = Schema.Struct({

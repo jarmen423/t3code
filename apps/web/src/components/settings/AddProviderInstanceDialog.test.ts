@@ -66,6 +66,4 @@ describe("ACP Registry wizard", () => {
       instanceIdOverride: "acpRegistry_gemini_cli",
     });
   });
-=======
->>>>>>> upstream/main
 });

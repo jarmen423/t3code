@@ -2,35 +2,6 @@
 
 ## Using T3 Code
 
-- [Install T3 Code](./user/install.md)
-- [Messages and context](./user/composer.md)
-- [Working with threads](./user/thread-sidebar.md)
-- [Permission modes](./user/permission-modes.md)
-- [Terminal history](./user/terminal.md)
-- [Source control](./user/source-control.md)
-- [Project settings](./user/project-settings.md)
-- [Projects with several repositories](./user/multi-repo-projects.md)
-- [Appearance and themes](./user/appearance.md)
-- [Keyboard shortcuts](./user/keybindings.md)
-- [Voice input](./user/voice-input.md)
-- [Text generation models](./user/text-generation.md)
-- [SnapShots](./user/snap-shot.md)
-- [Visual replies](./user/html-renders.md)
-- [Import browser sessions](./user/browser-import.md)
-- [Use T3 Code as your default browser](./user/default-browser.md)
-- [Devices](./user/devices.md)
-- [Usage and limits](./user/usage.md)
-- [Secrets](./user/secrets.md)
-- [Product usage data](./user/telemetry.md)
-- [Remote access](./user/remote-access.md)
-- [Guest links](./user/guest-links.md)
-- [T3 Connect troubleshooting](./user/t3-connect-troubleshooting.md)
-- [Outside agents (MCP)](./user/outside-agents.md)
-- [Running in the background](./user/background-service.md)
-- [Updating T3 Code](./user/updating.md)
-- [Triage an issue](./user/triage.md)
-- Provider guides: [Codex](./user/providers-codex.md) · [Claude](./user/providers-claude.md) · [Hermes](./user/providers-hermes.md) · [Devin](./user/providers-devin.md) · [OpenCode](./user/providers-opencode.md) · [Antigravity](./user/providers-antigravity.md) · [Kiro](./user/providers-kiro.md) · [Pi](./user/providers-pi.md) · [Muse Code](./user/providers-muse.md) · [fx](./user/providers-fx.md)
-=======
 New to T3 Code? Start with the **[User Guide & Index](./user/README.md)** for how T3 Code works, prerequisites, expectations, and the complete directory of feature guides.
 
 ### Essentials
@@ -56,8 +27,7 @@ New to T3 Code? Start with the **[User Guide & Index](./user/README.md)** for ho
 
 ### Providers
 
-[Codex](./user/providers-codex.md) · [Claude](./user/providers-claude.md) · [Grok Build](./user/providers-grok.md) · [Antigravity](./user/providers-antigravity.md) · [OpenCode](./user/providers-opencode.md) · [Kiro](./user/providers-kiro.md) · [Pi](./user/providers-pi.md) · [Muse Code](./user/providers-muse.md) · [fx](./user/providers-fx.md) · [ACP providers](./user/providers-acp.md)
->>>>>>> upstream/main
+[Codex](./user/providers-codex.md) · [Claude](./user/providers-claude.md) · [Hermes](./user/providers-hermes.md) · [Devin](./user/providers-devin.md) · [Grok Build](./user/providers-grok.md) · [Antigravity](./user/providers-antigravity.md) · [OpenCode](./user/providers-opencode.md) · [Kiro](./user/providers-kiro.md) · [Pi](./user/providers-pi.md) · [Muse Code](./user/providers-muse.md) · [fx](./user/providers-fx.md) · [ACP providers](./user/providers-acp.md)
 
 ---
 

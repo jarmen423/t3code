@@ -167,8 +167,6 @@ export const DEFAULT_MODEL_BY_PROVIDER: Partial<Record<ProviderDriverKind, strin
   // Product slug, not an ACP model id. The Devin adapter treats it as "keep the
   // model Devin is configured with" and skips the model config option for it.
   [DEVIN_DRIVER_KIND]: "default",
-=======
->>>>>>> upstream/main
   [FX_DRIVER_KIND]: "default",
   // Keeps the Kiro session's current model; real models come from its `model` config option.
   [KIRO_DRIVER_KIND]: "default",
@@ -222,15 +220,10 @@ export const PROVIDER_DISPLAY_NAMES: Partial<Record<ProviderDriverKind, string>>
   [ProviderDriverKind.make("antigravity")]: "Antigravity",
   [CODEX_DRIVER_KIND]: "Codex",
   [CLAUDE_DRIVER_KIND]: "Claude",
-<<<<<<< HEAD
-  [CURSOR_DRIVER_KIND]: "Cursor",
-  [GROK_DRIVER_KIND]: "Grok",
-  [HERMES_DRIVER_KIND]: "Hermes",
-  [DEVIN_DRIVER_KIND]: "Devin",
-=======
   [CURSOR_DRIVER_KIND]: "Grok Build",
   [GROK_DRIVER_KIND]: "Grok Build (legacy ACP)",
->>>>>>> upstream/main
+  [HERMES_DRIVER_KIND]: "Hermes",
+  [DEVIN_DRIVER_KIND]: "Devin",
   [FX_DRIVER_KIND]: "fx",
   [KIRO_DRIVER_KIND]: "Kiro",
   [MUSE_DRIVER_KIND]: "Muse Code",

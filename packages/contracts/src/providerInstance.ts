@@ -132,13 +132,11 @@ export type ProviderInstanceIcon = typeof ProviderInstanceIcon.Type;
 export type ResolvedProviderInstanceEnvironment = ReadonlyArray<
   Omit<ProviderInstanceEnvironmentVariable, "value"> & { readonly value: string }
 >;
-=======
 
 /** Whether T3 may read this provider's local usage files and sign-in. Unset means not asked yet. */
 export const ProviderUsageAccess = Schema.Literals(["allowed", "denied"]);
 export type ProviderUsageAccess = typeof ProviderUsageAccess.Type;
 
->>>>>>> upstream/main
 /** Drivers decode their own config; unknown-driver envelopes round-trip verbatim across versions. */
 export const ProviderInstanceConfig = Schema.Struct({
   driver: ProviderDriverKind,

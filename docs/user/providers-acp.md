@@ -9,6 +9,11 @@ T3 Code negotiates ACP v2 preview when supported and falls back to ACP v1 automa
 - **From the ACP Registry**: Open **Settings → Providers → Add provider → Show more**, search for an agent compatible with your server, click **Add**, and complete sign-in. Registry agents are third-party code—review an agent's source and license before adding it.
 - **Local ACP command**: Under **Show more → Local ACP command**, enter the executable path/name, literal arguments (one per row—no shell expansion; e.g., `dsh` with `--profile` and `acp`), and a display name.
 
+On the instance, **Icon** sits next to the accent color. Choose a PNG or SVG, or paste an `https`
+image URL or a `data:image/png;base64,…` or `data:image/svg+xml;base64,…` URI. The icon is used
+only for that instance, in the provider picker, sidebar, and threads. Registry agents keep their
+official icons unless you set one here.
+
 ## Installation and updates
 
 Registry agents run on your T3 Code server (including when accessed remotely) and install under `<t3-home>/tools/<agent-id>/<version>/` with SHA-256 verification when provided. T3 Code checks for Registry updates in the background and installs them on the next provider refresh. Set **Executable override** to use your own local binary instead.
@@ -17,17 +22,9 @@ Registry agents run on your T3 Code server (including when accessed remotely) an
 
 Open the agent's account section in **Settings → Providers** and click **Sign in** (choose an auth method if multiple are offered).
 
-On the instance, **Icon** sits next to the accent color. Choose a PNG or SVG, or paste an `https`
-image URL or a `data:image/png;base64,…` or `data:image/svg+xml;base64,…` URI. The icon is used
-only for that instance, in the provider picker, sidebar, and threads. Registry agents keep their
-official icons unless you set one here.
-
-## Where agents run
-=======
 - **Browser sign-in**: Opens the auth URL on your device while the agent runs on the server.
 - **Terminal sign-in**: Runs in an in-app terminal on the server (or uses a response field on mobile).
 - **API keys**: Add required variables in the instance's **Environment** settings.
->>>>>>> upstream/main
 
 Credentials stay in the agent's own store; changing a shared login stops running threads for that agent on the server while keeping history.
 

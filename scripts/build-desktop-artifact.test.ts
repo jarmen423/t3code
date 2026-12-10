@@ -813,9 +813,6 @@ it.layer(NodeServices.layer)("build-desktop-artifact", (it) => {
   );
 
   it.effect("accepts a Windows payload regardless of its file count", () =>
-=======
-  it.effect("rejects a Windows payload that regresses above the file-count budget", () =>
->>>>>>> upstream/main
     Effect.scoped(
       Effect.gen(function* () {
         const fixture = yield* makeWindowsPayloadFixture({ copyUnpackedNatives: true });

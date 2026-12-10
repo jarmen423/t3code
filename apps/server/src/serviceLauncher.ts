@@ -1760,11 +1760,7 @@ export async function main(options: LauncherOptions = {}): Promise<void> {
         resolveWindowsAccountDomain(process.env.USERDOMAIN ?? "", process.env.COMPUTERNAME ?? ""),
         process.env.USERNAME ?? "",
       );
-      NodeChildProcess.spawnSync("schtasks", ["/End", "/TN", taskName], {
-=======
-      const taskName = serviceTaskName(process.env.USERDOMAIN ?? "", process.env.USERNAME ?? "");
       NodeChildProcess.spawnSync(SCHTASKS(), ["/End", "/TN", taskName], {
->>>>>>> upstream/main
         stdio: "ignore",
         windowsHide: true,
       });

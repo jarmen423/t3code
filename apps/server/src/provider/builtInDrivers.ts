@@ -10,8 +10,6 @@ import { DevinDriver, type DevinDriverEnv } from "./Drivers/DevinDriver.ts";
 import { FxDriver, type FxDriverEnv } from "@t3tools/provider-fx/server";
 import { GrokDriver, type GrokDriverEnv } from "@t3tools/provider-grok/server";
 import { HermesDriver, type HermesDriverEnv } from "./Drivers/HermesDriver.ts";
-=======
->>>>>>> upstream/main
 import { OpenCodeDriver, type OpenCodeDriverEnv } from "@t3tools/provider-opencode/server";
 import { MuseDriver, type MuseDriverEnv } from "@t3tools/provider-muse/server";
 import { PiDriver, type PiDriverEnv } from "@t3tools/provider-pi/server";
@@ -29,11 +27,8 @@ export type BuiltInDriversEnv =
   | CursorDriverEnv
   | DevinDriverEnv
   | FxDriverEnv
-<<<<<<< HEAD
   | GrokDriverEnv
   | HermesDriverEnv
-=======
->>>>>>> upstream/main
   | KiroDriverEnv
   | OpenCodeDriverEnv
   | PiDriverEnv
@@ -43,12 +38,9 @@ export const BUILT_IN_DRIVERS: ReadonlyArray<AnyProviderDriver<BuiltInDriversEnv
   CodexDriver,
   ClaudeDriver,
   CursorDriver,
-<<<<<<< HEAD
   DevinDriver,
   GrokDriver,
   HermesDriver,
-=======
->>>>>>> upstream/main
   FxDriver,
   OpenCodeDriver,
   AntigravityDriver,

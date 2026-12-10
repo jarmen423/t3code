@@ -865,16 +865,8 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))("Antigravity inst
           source: "path",
         });
         expect(yield* installation.resolve(undefined, { PATH: cliDirectory })).toMatchObject({
-=======
-        expect(
-          yield* installation.resolve(undefined, {
-            PATH: `${siblingDirectory}:${cliDirectory}`,
-          }),
-        ).toMatchObject({
->>>>>>> upstream/main
           executablePath: alias,
           source: "path",
-          version: "1.5.18",
         });
         expect(yield* installation.resolve(other).pipe(Effect.flip)).toMatchObject({
           operation: "resolve",

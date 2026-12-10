@@ -2,8 +2,11 @@ import { describe, expect, it } from "vite-plus/test";
 import type { DesktopUpdateState } from "@t3tools/contracts";
 
 import {
+  canCheckForUpdate,
   getDesktopUpdateButtonTooltip,
   getDesktopUpdateActionError,
+  getDesktopUpdateReleaseHistoryUrl,
+  getDesktopUpdateReleaseUrl,
   installDesktopUpdate,
   resolveDesktopUpdateButtonAction,
 } from "./desktopUpdate.logic";
@@ -127,6 +130,4 @@ describe("canCheckForUpdate", () => {
       }),
     ).toBe(true);
   });
-=======
->>>>>>> upstream/main
 });
