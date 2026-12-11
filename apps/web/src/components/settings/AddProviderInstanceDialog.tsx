@@ -736,8 +736,8 @@ export function AddProviderInstanceDialog({
                   }
                 />
                 <SettingsRow
-                  title={gt("Icon")}
-                  description={gt("Optional PNG or SVG for this instance.")}
+                  title={gt`Icon`}
+                  description={gt`Optional PNG or SVG for this instance.`}
                   control={
                     <ProviderInstanceIconPicker
                       displayName={label || driverOption.label}

@@ -1,5 +1,6 @@
 "use client";
 
+import { T, useGT } from "gt-react";
 import { ImageIcon, XIcon } from "lucide-react";
 import { useId, useRef, useState } from "react";
 
@@ -82,6 +83,7 @@ export function ProviderInstanceIconPicker(props: {
   readonly value: string | undefined;
   readonly onCommit: (value: string) => void;
 }) {
+  const gt = useGT();
   const fileInputId = useId();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const resolved = resolveProviderInstanceIcon(props.value);
@@ -109,7 +111,11 @@ export function ProviderInstanceIconPicker(props: {
             type="button"
             size="icon-sm"
             variant="ghost-muted"
-            aria-label={`${resolved ? "Change" : "Add"} icon for ${props.displayName}`}
+            aria-label={
+              resolved
+                ? gt`Change icon for ${{ displayName: props.displayName }}`
+                : gt`Add icon for ${{ displayName: props.displayName }}`
+            }
           >
             {resolved ? (
               <img
@@ -131,7 +137,7 @@ export function ProviderInstanceIconPicker(props: {
         sideOffset={6}
         padding="compact"
         width="lg"
-        aria-label="Provider icon"
+        aria-label={gt`Provider icon`}
       >
         {/* The shared popup clips overflow and sizes from its first measurement.
             A growing textarea of a data URI pushes Choose and Clear outside
@@ -140,9 +146,11 @@ export function ProviderInstanceIconPicker(props: {
           <div className="flex min-w-0 items-center gap-3">
             <IconPreview icon={draftIcon} />
             <div className="grid min-w-0 gap-0.5">
-              <p className="text-sm font-medium text-foreground">Icon</p>
+              <p className="text-sm font-medium text-foreground">
+                <T>Icon</T>
+              </p>
               <p className="text-xs text-pretty text-muted-foreground">
-                PNG or SVG. Shown in the picker, sidebar, and threads.
+                <T>PNG or SVG. Shown in the picker, sidebar, and threads.</T>
               </p>
             </div>
           </div>
@@ -175,7 +183,7 @@ export function ProviderInstanceIconPicker(props: {
               variant="outline"
               onClick={() => fileInputRef.current?.click()}
             >
-              Choose image
+              <T>Choose image</T>
             </Button>
             {resolved ? (
               <Button
@@ -189,7 +197,7 @@ export function ProviderInstanceIconPicker(props: {
                 }}
               >
                 <XIcon aria-hidden />
-                Clear icon
+                <T>Clear icon</T>
               </Button>
             ) : null}
           </div>
@@ -199,7 +207,7 @@ export function ProviderInstanceIconPicker(props: {
             font="mono"
             value={draftValue}
             spellCheck={false}
-            aria-label={`Icon URL for ${props.displayName}`}
+            aria-label={gt`Icon URL for ${{ displayName: props.displayName }}`}
             placeholder="https://… or data:image/png;base64,…"
             onChange={(event) => {
               setDraft(event.currentTarget.value);
