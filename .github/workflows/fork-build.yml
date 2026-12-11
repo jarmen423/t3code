@@ -58,8 +58,11 @@ jobs:
       # Upstream's typecheck job runs on Blacksmith runners this fork lacks, so
       # fork releases would otherwise ship without one. Server only: it is where
       # the fork's providers and patches live, and it fits a standard runner.
+      # Upstream dropped the per-package typecheck tasks (#53461) and folded
+      # type checking into its whole-workspace lint pass, so invoke the same
+      # compiler command the deleted t3 task ran, scoped to the server.
       - name: Typecheck server
-        run: vp run --filter t3 typecheck
+        run: vp exec --filter t3 -- effect-tsgo tsrs --noEmit
 
       - name: Build JS bundle
         run: vp run build:desktop
