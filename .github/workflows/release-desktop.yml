@@ -384,7 +384,14 @@ jobs:
           dest="${XDG_CACHE_HOME:-$HOME/.cache}/tsdown/node/v$VERSION/win-${{ inputs.arch }}"
           mkdir -p "$dest"
           (cd "$dir" && grep " $name.zip\$" SHASUMS256.txt | sha256sum -c -)
-          unzip -p "$dir/$name.zip" "$name/node.exe" > "$dest/node.exe"
+          # Upstream builds the Windows target on Linux, where unzip exists;
+          # the fork builds it on windows-2025, whose Git Bash no longer
+          # ships unzip. Windows' own bsdtar reads zip (windows-tar.ts).
+          if [[ "$RUNNER_OS" == "Windows" ]]; then
+            /c/Windows/System32/tar.exe -xOf "$dir/$name.zip" "$name/node.exe" > "$dest/node.exe"
+          else
+            unzip -p "$dir/$name.zip" "$name/node.exe" > "$dest/node.exe"
+          fi
 
       # Setup Vite+ selects the exact engines.node version from package.json.
       # Native builds embed that executable; cross-target builds download the
