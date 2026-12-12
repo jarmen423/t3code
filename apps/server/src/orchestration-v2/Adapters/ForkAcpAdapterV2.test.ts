@@ -99,14 +99,12 @@ function makeTurnInput(input: {
 }
 
 const testLayer = Layer.mergeAll(
-  NodeServices.layer,
-  NodeCrypto.layer,
   idAllocatorLayer,
   McpProviderSessions.layer,
   TestProviderHost.layer().pipe(Layer.provide(NodeServices.layer)),
   layerTest(process.cwd(), { prefix: "t3-fork-acp-v2-" }).pipe(Layer.provide(NodeServices.layer)),
   Layer.succeed(ProviderEventLoggers, NoOpProviderEventLoggers),
-);
+).pipe(Layer.provideMerge(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer)));
 const decodeRequest = Schema.decodeUnknownEffect(
   Schema.fromJsonString(
     Schema.Struct({
