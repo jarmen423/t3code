@@ -27,9 +27,9 @@ import {
 } from "@t3tools/provider-core/server/ProviderEventLoggers";
 import { layer as idAllocatorLayer } from "@t3tools/provider-core/server/IdAllocator";
 import {
-  ProviderAdapterV2RuntimePolicy,
-  type ProviderAdapterV2Event,
-  type ProviderAdapterV2TurnInput,
+  ProviderAdapterRuntimePolicy,
+  type ProviderAdapterEvent,
+  type ProviderAdapterTurnInput,
 } from "@t3tools/provider-core/server/ProviderAdapter";
 import { makeForkAcpAdapterV2, makeForkAcpFlavor } from "./ForkAcpAdapterV2.ts";
 import { MessageId, NodeId, ProjectId, RunAttemptId, RunId } from "@t3tools/contracts";
@@ -38,7 +38,7 @@ function makeTurnInput(input: {
   readonly threadId: ThreadId;
   readonly providerThread: OrchestrationV2ProviderThread;
   readonly instanceId: ProviderInstanceId;
-  readonly runtimePolicy: ProviderAdapterV2RuntimePolicy;
+  readonly runtimePolicy: ProviderAdapterRuntimePolicy;
   readonly now: DateTime.Utc;
   readonly ordinal?: number;
   readonly modelSelection?: ModelSelection;
@@ -46,7 +46,7 @@ function makeTurnInput(input: {
   readonly messageCreatedBy?: "user" | "agent";
   readonly messageCreationSource?: "web" | "mobile" | "mcp" | "provider" | "server";
   readonly messageText?: string;
-}): ProviderAdapterV2TurnInput {
+}): ProviderAdapterTurnInput {
   const ordinal = input.ordinal ?? 1;
   const suffix = `${input.threadId}:${ordinal}`;
   const modelSelection =
@@ -220,7 +220,7 @@ describe("fork ACP transports", () => {
           onAuthRequired: Effect.die("authenticated fixture must not request login"),
         });
         const threadId = ThreadId.make(`thread-${driver}`);
-        const runtimePolicy = ProviderAdapterV2RuntimePolicy.make({
+        const runtimePolicy = ProviderAdapterRuntimePolicy.make({
           runtimeMode: "full-access",
           interactionMode: "default",
           cwd: workspace,
@@ -232,7 +232,7 @@ describe("fork ACP transports", () => {
           modelSelection,
           runtimePolicy,
         });
-        const events: ProviderAdapterV2Event[] = [];
+        const events: ProviderAdapterEvent[] = [];
         const collector = yield* session.events.pipe(
           Stream.tap((event) =>
             Effect.sync(() => {

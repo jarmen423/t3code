@@ -29,10 +29,10 @@ import {
   type HermesDelegationLifecycle,
 } from "../../provider/acp/HermesDelegationTasks.ts";
 import {
-  AcpProviderCapabilitiesV2,
-  makeAcpAdapterV2,
-  type AcpAdapterV2Flavor,
-  type AcpAdapterV2RuntimeInput,
+  AcpProviderCapabilities,
+  makeAcpAdapter,
+  type AcpAdapterFlavor,
+  type AcpAdapterRuntimeInput,
 } from "@t3tools/provider-acp/server/adapter";
 import {
   extractDevinSubagentUpdate,
@@ -58,24 +58,24 @@ interface ForkAcpCallbacks {
 
 export function makeForkAcpFlavor(
   provider: ForkProvider,
-  makeRuntime: AcpAdapterV2Flavor["makeRuntime"],
-): AcpAdapterV2Flavor {
+  makeRuntime: AcpAdapterFlavor["makeRuntime"],
+): AcpAdapterFlavor {
   const common = {
     driver: ProviderDriverKind.make(provider.driver),
     runtimeHarness: provider.driver,
     makeRuntime,
     capabilities: {
-      ...AcpProviderCapabilitiesV2,
+      ...AcpProviderCapabilities,
       sessions: {
-        ...AcpProviderCapabilitiesV2.sessions,
+        ...AcpProviderCapabilities.sessions,
         supportsModelSwitchInSession: true,
         supportsRuntimeModeSwitchInSession: true,
       },
-      subagents: { ...AcpProviderCapabilitiesV2.subagents, supportsSubagents: true },
+      subagents: { ...AcpProviderCapabilities.subagents, supportsSubagents: true },
     },
     supportsImagePrompts: true,
     subagentsIdleOnTurnCompletion: true,
-  } satisfies AcpAdapterV2Flavor;
+  } satisfies AcpAdapterFlavor;
   switch (provider.driver) {
     case "devin":
       return {
@@ -114,13 +114,11 @@ export function makeForkAcpFlavor(
         result: child.phase === "started" ? null : (child.summary ?? null),
       });
       // Upstream's flavor hook surfaces ONE subagent update per call and has
-      // no settle hook: a delegate_task's projected children queue here and
-      // drain one per call for the same tool call (the tracker itself stays
-      // turn-agnostic — id freezing, sequence monotonicity, and settle-on-
-      // terminal live there; turn teardown is the adapter's job via
-      // subagentsIdleOnTurnCompletion above).
+      // no settle hook: projected children queue here and drain one per call.
+      // The tracker stays turn-agnostic; teardown is the adapter's job via
+      // subagentsIdleOnTurnCompletion above.
       const pendingByToolCall = new Map<string, Array<ReturnType<typeof projectChild>>>();
-      const extractSubagentUpdate: NonNullable<AcpAdapterV2Flavor["extractSubagentUpdate"]> = (
+      const extractSubagentUpdate: NonNullable<AcpAdapterFlavor["extractSubagentUpdate"]> = (
         tool,
       ) => {
         const events = tracker.update(tool);
@@ -180,7 +178,7 @@ export const makeForkAcpAdapterV2 = Effect.fn("makeForkAcpAdapterV2")(function* 
   const makeNativeLogger = yield* makeAcpNativeLoggerFactory();
   const driver = ProviderDriverKind.make(provider.driver);
   const makeRuntime = Effect.fn("ForkAcpAdapterV2.makeRuntime")(function* (
-    input: AcpAdapterV2RuntimeInput,
+    input: AcpAdapterRuntimeInput,
   ) {
     const common = {
       ...input,
@@ -221,7 +219,7 @@ export const makeForkAcpAdapterV2 = Effect.fn("makeForkAcpAdapterV2")(function* 
     ...makeForkAcpFlavor(provider, makeRuntime),
     onAvailableCommandsUpdate: callbacks.onAvailableCommands,
   };
-  return yield* makeAcpAdapterV2({
+  return yield* makeAcpAdapter({
     instanceId: callbacks.instanceId,
     flavor,
     selfInvocation,
