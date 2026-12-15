@@ -95,6 +95,7 @@ const withScratch = <A, E>(
     E,
     | ManagedProjectFolders.ManagedProjectFolders
     | ProjectService.ProjectService
+    | ServerSettings.ServerSettingsService
     | NodeServices.NodeServices
     | Scope.Scope
   >,
@@ -513,4 +514,53 @@ it.effect("preserves an owned named project folder when interrupted after commit
       },
     );
   }),
+);
+
+it.effect("creates named projects under addProjectBaseDirectory when configured, and falls back otherwise", () =>
+  withScratch(({ baseDir }) =>
+    withGitEnv(
+      TEST_IDENTITY,
+      Effect.gen(function* () {
+        const folders = yield* ManagedProjectFolders.ManagedProjectFolders;
+        const serverSettings = yield* ServerSettings.ServerSettingsService;
+        const fileSystem = yield* FileSystem.FileSystem;
+        const path = yield* Path.Path;
+        const defaultRoot = path.resolve(baseDir, "projects");
+        const customRoot = path.join(baseDir, "custom-code");
+        const home = yield* HostProcess.HomeDirectory;
+
+        assert.equal(
+          ManagedProjectFolders.resolveNamedProjectsRoot("", defaultRoot, path, home),
+          defaultRoot,
+        );
+        assert.equal(
+          ManagedProjectFolders.resolveNamedProjectsRoot("relative/path", defaultRoot, path, home),
+          defaultRoot,
+        );
+        assert.equal(
+          ManagedProjectFolders.resolveNamedProjectsRoot("/", defaultRoot, path, home),
+          defaultRoot,
+        );
+        assert.equal(
+          ManagedProjectFolders.resolveNamedProjectsRoot(
+            path.parse(baseDir).root,
+            defaultRoot,
+            path,
+            home,
+          ),
+          defaultRoot,
+        );
+        assert.equal(
+          ManagedProjectFolders.resolveNamedProjectsRoot("~/sub", defaultRoot, path, home),
+          path.resolve(path.join(home, "sub")),
+        );
+
+        yield* serverSettings.updateSettings({ addProjectBaseDirectory: `${customRoot}${path.sep}` });
+        const created = yield* folders.createNamedProject({ name: "My App" });
+        assert.equal(created.workspaceRoot, path.join(customRoot, "my-app"));
+        assert.isTrue(yield* fileSystem.exists(created.workspaceRoot));
+        assert.isFalse(yield* fileSystem.exists(path.join(defaultRoot, "my-app")));
+      }),
+    ),
+  ),
 );
