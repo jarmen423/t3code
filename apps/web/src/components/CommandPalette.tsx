@@ -70,6 +70,7 @@ import {
   CheckIcon,
   ChevronRightIcon,
   CornerLeftUpIcon,
+  CpuIcon,
   FileSearchIcon,
   FolderGit2Icon,
   FolderIcon,
@@ -2095,6 +2096,27 @@ function OpenCommandPaletteDialog(props: {
     shortcutCommand: "usage.open",
     run: async () => {
       await navigate({ to: "/usage" });
+    },
+  });
+
+  actionItems.push({
+    kind: "action",
+    value: "action:processes",
+    searchTerms: [
+      "processes",
+      "process",
+      "cpu",
+      "ram",
+      "memory",
+      "pid",
+      "monitor",
+      "task manager",
+      "kill",
+    ],
+    title: gt`Open processes`,
+    icon: <CpuIcon className={ITEM_ICON_CLASS} />,
+    run: async () => {
+      await navigate({ to: "/processes" });
     },
   });
 

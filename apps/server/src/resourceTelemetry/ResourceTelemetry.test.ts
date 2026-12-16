@@ -414,4 +414,34 @@ describe("ResourceTelemetry", () => {
       }).pipe(Effect.scoped, Effect.provide(layerClient));
     }),
   );
+
+  it("parses Linux cgroup PIDs and T3CODE_THREAD_ID from proc environ", () => {
+    expect(ResourceTelemetry.parseCgroupPids("101\n202\n\ninvalid\n0\n-4\n303\n")).toEqual([
+      101, 202, 303,
+    ]);
+    expect(
+      ResourceTelemetry.parseThreadIdFromEnviron(
+        "PATH=/usr/bin\0T3CODE_THREAD_ID=thread-abc\0HOME=/home/user\0",
+      ),
+    ).toBe("thread-abc");
+    expect(
+      ResourceTelemetry.parseThreadIdFromEnviron("PATH=/usr/bin\0T3CODE_THREAD_ID=   \0"),
+    ).toBeNull();
+    expect(ResourceTelemetry.parseThreadIdFromEnviron("PATH=/usr/bin\0OTHER=1\0")).toBeNull();
+    expect(
+      ResourceTelemetry.parsePsEnvironThreadIds(
+        [
+          "  421 /bin/zsh -c npm test HOME=/Users/dev T3CODE_THREAD_ID=thread:mac-1 PATH=/usr/bin",
+          "  422 /Applications/Chromium --remote-debugging-port=9222 T3CODE_THREAD_ID=thread:ignored",
+          "  423 /usr/bin/sleep 60 HOME=/Users/dev",
+        ].join("\n"),
+      ),
+    ).toEqual(
+      new Map([
+        [421, "thread:mac-1"],
+        [422, null],
+        [423, null],
+      ]),
+    );
+  });
 });

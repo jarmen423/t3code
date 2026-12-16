@@ -14170,5 +14170,35 @@
     "”."
   ],
   "1d39176684bf17b3": "Couldn't insert skill instructions. Choose a complete, readable local skill file.",
-  "184a922d82984a2b": "These skill instructions would make the message too long to send. Shorten the draft or choose a shorter skill."
+  "184a922d82984a2b": "These skill instructions would make the message too long to send. Shorten the draft or choose a shorter skill.",
+  "98502c9bcbf5b3ee": "Inspect running processes and machine load",
+  "393376ee5bea4516": "Signal a running process",
+  "06b3e320ae94368c": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "Inspected running processes and machine load",
+        "declined": "Declined to inspect running processes and machine load",
+        "failed": "Failed to inspect running processes and machine load",
+        "inProgress": "Inspecting running processes and machine load",
+        "other": "Inspecting running processes and machine load",
+        "stopped": "Stopped inspecting running processes and machine load"
+      }
+    ]
+  ],
+  "4cbdc96ddc4ab612": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "Signaled a running process",
+        "declined": "Declined to signal a running process",
+        "failed": "Failed to signal a running process",
+        "inProgress": "Signaling a running process",
+        "other": "Signaling a running process",
+        "stopped": "Stopped signaling a running process"
+      }
+    ]
+  ]
 }

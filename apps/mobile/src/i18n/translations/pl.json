@@ -15524,5 +15524,35 @@
     "”."
   ],
   "1d39176684bf17b3": "Nie udało się wstawić instrukcji umiejętności. Wybierz kompletny, czytelny lokalny plik umiejętności.",
-  "184a922d82984a2b": "Te instrukcje umiejętności sprawiłyby, że wiadomość byłaby zbyt długa do wysłania. Skróć wersję roboczą lub wybierz krótszą umiejętność."
+  "184a922d82984a2b": "Te instrukcje umiejętności sprawiłyby, że wiadomość byłaby zbyt długa do wysłania. Skróć wersję roboczą lub wybierz krótszą umiejętność.",
+  "98502c9bcbf5b3ee": "Sprawdź uruchomione procesy i obciążenie maszyny",
+  "393376ee5bea4516": "Wyślij sygnał do uruchomionego procesu",
+  "06b3e320ae94368c": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "Sprawdzono uruchomione procesy i obciążenie maszyny",
+        "declined": "Odmówiono sprawdzenia uruchomionych procesów i obciążenia maszyny",
+        "failed": "Nie udało się sprawdzić uruchomionych procesów i obciążenia maszyny",
+        "inProgress": "Sprawdzanie uruchomionych procesów i obciążenia maszyny",
+        "other": "Sprawdzanie uruchomionych procesów i obciążenia maszyny",
+        "stopped": "Zatrzymano sprawdzanie uruchomionych procesów i obciążenia maszyny"
+      }
+    ]
+  ],
+  "4cbdc96ddc4ab612": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "Wysłano sygnał do uruchomionego procesu",
+        "declined": "Odmówiono wysłania sygnału do uruchomionego procesu",
+        "failed": "Nie udało się wysłać sygnału do uruchomionego procesu",
+        "inProgress": "Wysyłanie sygnału do uruchomionego procesu",
+        "other": "Wysyłanie sygnału do uruchomionego procesu",
+        "stopped": "Zatrzymano wysyłanie sygnału do uruchomionego procesu"
+      }
+    ]
+  ]
 }

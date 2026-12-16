@@ -1741,9 +1741,11 @@ export const makeMuseAdapter = Effect.fn("makeMuseAdapter")(function* (
               },
               onProcessSpawn: (pid) =>
                 runSync(
-                  scopeUnit === undefined
-                    ? trackAgentProcess(agentScope, scope, pid, "muse", input.threadId)
-                    : agentScope.hold(scopeUnit, pid),
+                  trackAgentProcess(agentScope, scope, pid, "muse", input.threadId).pipe(
+                    Effect.andThen(
+                      scopeUnit === undefined ? Effect.void : agentScope.hold(scopeUnit, pid),
+                    ),
+                  ),
                 ),
             },
             options.createHost,

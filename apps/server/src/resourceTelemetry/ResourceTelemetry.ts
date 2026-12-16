@@ -7,10 +7,14 @@ import type {
   ResourceTelemetryRetryResult,
   ResourceTelemetrySnapshot,
 } from "@t3tools/contracts";
+import * as AgentScope from "@t3tools/shared/AgentScope";
+import * as HostProcess from "@t3tools/shared/HostProcess";
 import * as Context from "effect/Context";
 import * as DateTime from "effect/DateTime";
+import * as Duration from "effect/Duration";
 import * as Effect from "effect/Effect";
 import * as Exit from "effect/Exit";
+import * as FileSystem from "effect/FileSystem";
 import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
 import * as PubSub from "effect/PubSub";
@@ -25,6 +29,9 @@ import * as DesktopTelemetryReceiver from "./DesktopTelemetryReceiver.ts";
 import {
   emptyTelemetryCounters,
   mergeProcesses,
+  processIdentityKey,
+  providerProcessGroup,
+  type ProcessOwnershipHint,
   type ProcessState,
   type TelemetryCounters,
 } from "./Model.ts";
@@ -36,6 +43,7 @@ import {
   type ResourceTelemetryHistoryWithLegacyBuckets,
 } from "./ResourceTelemetryHistory.ts";
 import { subscribeBeforeSnapshot } from "../utils/subscribeBeforeSnapshot.ts";
+import * as ProcessRunner from "../processRunner.ts";
 
 export class ResourceTelemetryRefreshFailed extends Schema.TaggedError<ResourceTelemetryRefreshFailed>()(
   "ResourceTelemetryRefreshFailed",
@@ -74,6 +82,7 @@ interface TelemetryState {
   readonly nativeSnapshot: Option.Option<ResourceMonitorSnapshotEvent>;
   readonly desktopSnapshot: Option.Option<DesktopHostTelemetrySnapshot>;
   readonly previous: ReadonlyMap<string, ProcessState>;
+  readonly lastOwnershipHints: ReadonlyMap<number, ProcessOwnershipHint>;
   readonly counters: TelemetryCounters;
   readonly latest: ResourceTelemetrySnapshot;
   readonly lastNativeSequence: number;
@@ -138,11 +147,62 @@ function buildHealth(input: {
   };
 }
 
+const CGROUP_ROOT = "/sys/fs/cgroup";
+const AGENT_THREAD_ENV_PREFIX = "T3CODE_THREAD_ID=";
+const AGENT_THREAD_PS_ASSIGNMENT = /(?:^|\s)T3CODE_THREAD_ID=([^\s]+)/;
+const DEVTOOLS_PORT_ARGUMENT = /(?:^|\s)--remote-debugging-port(?:=|\s|$)/;
+const MAX_ENV_PROBES_PER_SNAPSHOT = 64;
+const MACOS_PS_TIMEOUT_MS = 2_000;
+const MACOS_PS_MAX_OUTPUT_BYTES = 512 * 1024;
+
+export function parseCgroupPids(text: string): ReadonlyArray<number> {
+  const pids: number[] = [];
+  for (const line of text.split("\n")) {
+    const pid = Number(line.trim());
+    if (Number.isInteger(pid) && pid > 0) pids.push(pid);
+  }
+  return pids;
+}
+
+export function parseThreadIdFromEnviron(raw: string): string | null {
+  for (const entry of raw.split("\0")) {
+    if (!entry.startsWith(AGENT_THREAD_ENV_PREFIX)) continue;
+    const value = entry.slice(AGENT_THREAD_ENV_PREFIX.length).trim();
+    return value.length > 0 && value.length <= 256 ? value : null;
+  }
+  return null;
+}
+
+/** Parses batched macOS `ps -E -ww -o pid=,command= -p ...` output for `T3CODE_THREAD_ID=`. */
+export function parsePsEnvironThreadIds(raw: string): ReadonlyMap<number, string | null> {
+  const result = new Map<number, string | null>();
+  for (const line of raw.split("\n")) {
+    const match = /^\s*(\d+)\s(.*)$/.exec(line);
+    if (!match) continue;
+    const pid = Number(match[1]);
+    if (!Number.isInteger(pid) || pid <= 0) continue;
+    const rest = match[2] ?? "";
+    if (DEVTOOLS_PORT_ARGUMENT.test(rest)) {
+      result.set(pid, null);
+      continue;
+    }
+    const envMatch = AGENT_THREAD_PS_ASSIGNMENT.exec(rest);
+    const value = envMatch?.[1]?.trim() ?? "";
+    result.set(pid, value.length > 0 && value.length <= 256 ? value : null);
+  }
+  return result;
+}
+
 /** @public */
 export const make = Effect.fn("resourceTelemetry.resourceTelemetry.make")(function* () {
   const nativeClient = yield* NativeTelemetryClient.NativeTelemetryClient;
   const desktopReceiver = yield* DesktopTelemetryReceiver.DesktopTelemetryReceiver;
   const attribution = yield* ResourceAttribution.ResourceAttribution;
+  const agentScope = yield* AgentScope.AgentScope;
+  const platform = yield* HostProcess.Platform;
+  const fileSystemOption = yield* Effect.serviceOption(FileSystem.FileSystem);
+  const processRunnerOption = yield* Effect.serviceOption(ProcessRunner.ProcessRunner);
+  const envThreadCache = new Map<string, string | null>();
   const mutex = yield* Semaphore.make(1);
   const changes = yield* PubSub.sliding<ResourceTelemetrySnapshot>(8);
   const initialReadAt = yield* DateTime.now;
@@ -198,6 +258,7 @@ export const make = Effect.fn("resourceTelemetry.resourceTelemetry.make")(functi
     nativeSnapshot: Option.none(),
     desktopSnapshot: initialDesktop,
     previous: new Map(),
+    lastOwnershipHints: new Map(),
     counters: emptyTelemetryCounters(),
     latest: initialSnapshot,
     lastNativeSequence: 0,
@@ -232,6 +293,177 @@ export const make = Effect.fn("resourceTelemetry.resourceTelemetry.make")(functi
       }
     }),
   );
+
+  // Runs only when a fresh native process snapshot arrives (never on desktop-only rebuilds).
+  const collectOwnershipHints = Effect.fnUntraced(function* (input: {
+    readonly nativeSnapshot: ResourceMonitorSnapshotEvent;
+    readonly sidecarPid: Option.Option<number>;
+    readonly electronRootPids: ReadonlySet<number>;
+  }): Effect.fn.Return<ReadonlyMap<number, ProcessOwnershipHint>> {
+    const hints = new Map<number, ProcessOwnershipHint>();
+    const processes = input.nativeSnapshot.processes;
+    if (processes.length === 0) return hints;
+
+    const canReadLinuxProc = platform === "linux" && Option.isSome(fileSystemOption);
+    const canReadDarwinPs = platform === "darwin" && Option.isSome(processRunnerOption);
+    if (!canReadLinuxProc && !canReadDarwinPs) {
+      return hints;
+    }
+
+    if (canReadLinuxProc) {
+      const fs = fileSystemOption.value;
+      const readText = (path: string) =>
+        fs.readFileString(path).pipe(Effect.orElseSucceed(() => ""));
+      const controlGroups = yield* agentScope.controlGroups.pipe(
+        Effect.orElseSucceed(() => undefined),
+      );
+      if (controlGroups !== undefined) {
+        yield* Effect.forEach(
+          controlGroups.scopes,
+          (scope) =>
+            readText(`${CGROUP_ROOT}${scope.path}/cgroup.procs`).pipe(
+              Effect.map((text) => {
+                const hint: ProcessOwnershipHint = {
+                  ...(scope.threadId === undefined ? {} : { threadId: scope.threadId }),
+                  ownerKind: scope.threadId !== undefined ? "agent" : "shared-provider",
+                  ownerLabel: scope.agent,
+                };
+                for (const pid of parseCgroupPids(text)) {
+                  hints.set(pid, hint);
+                }
+              }),
+            ),
+          { concurrency: 8, discard: true },
+        );
+      }
+    }
+
+    const liveKeys = new Set(
+      processes.map((proc) => processIdentityKey(proc.pid, proc.startTimeMs)),
+    );
+    for (const key of envThreadCache.keys()) {
+      if (!liveKeys.has(key)) envThreadCache.delete(key);
+    }
+
+    // Seed cached thread hints before checking ancestors so a child listed before its parent
+    // inherits its parent's cached thread without consuming the per-snapshot probe budget.
+    for (const proc of processes) {
+      const key = processIdentityKey(proc.pid, proc.startTimeMs);
+      const cached = envThreadCache.get(key);
+      if (cached !== undefined && cached !== null) {
+        const existing = hints.get(proc.pid);
+        hints.set(proc.pid, {
+          threadId: cached,
+          ownerKind: existing?.ownerKind === "terminal" ? "terminal" : "agent",
+          ownerLabel:
+            existing?.ownerLabel ?? providerProcessGroup(proc.name, proc.command) ?? "agent",
+        });
+      }
+    }
+
+    const roots = agentScope.processes?.roots;
+    const byPid = new Map(processes.map((proc) => [proc.pid, proc]));
+    const skipEnvProbe = (pid: number): boolean => {
+      if (pid === process.pid) return true;
+      const visited = new Set<number>();
+      let currentPid = pid;
+      while (currentPid > 0 && !visited.has(currentPid)) {
+        visited.add(currentPid);
+        // Reaching the server without seeing an attributed thread means this subtree still needs probing.
+        if (currentPid === process.pid) return false;
+        if (
+          input.electronRootPids.has(currentPid) ||
+          Option.contains(input.sidecarPid, currentPid)
+        ) {
+          return true;
+        }
+        if (roots?.get(currentPid)?.threadId !== undefined) return true;
+        if (hints.get(currentPid)?.threadId !== undefined) return true;
+        const current = byPid.get(currentPid);
+        if (current === undefined || current.ppid === currentPid) return false;
+        currentPid = current.ppid;
+      }
+      return false;
+    };
+
+    const uncached: Array<{
+      readonly pid: number;
+      readonly key: string;
+      readonly name: string;
+      readonly command: string;
+    }> = [];
+    for (const proc of processes) {
+      const key = processIdentityKey(proc.pid, proc.startTimeMs);
+      if (envThreadCache.has(key)) continue;
+      if (skipEnvProbe(proc.pid)) continue;
+      if (uncached.length < MAX_ENV_PROBES_PER_SNAPSHOT) {
+        uncached.push({ pid: proc.pid, key, name: proc.name, command: proc.command });
+      }
+    }
+
+    const recordEnvThread = (
+      candidate: {
+        readonly pid: number;
+        readonly key: string;
+        readonly name: string;
+        readonly command: string;
+      },
+      threadId: string | null,
+    ) => {
+      envThreadCache.set(candidate.key, threadId);
+      if (threadId !== null) {
+        const existing = hints.get(candidate.pid);
+        hints.set(candidate.pid, {
+          threadId,
+          ownerKind: existing?.ownerKind === "terminal" ? "terminal" : "agent",
+          ownerLabel:
+            existing?.ownerLabel ??
+            providerProcessGroup(candidate.name, candidate.command) ??
+            "agent",
+        });
+      }
+    };
+
+    if (uncached.length > 0) {
+      if (canReadLinuxProc) {
+        const fs = fileSystemOption.value;
+        yield* Effect.forEach(
+          uncached,
+          (candidate) =>
+            fs.readFileString(`/proc/${candidate.pid}/environ`).pipe(
+              Effect.orElseSucceed(() => ""),
+              Effect.map((raw) => recordEnvThread(candidate, parseThreadIdFromEnviron(raw))),
+            ),
+          { concurrency: 8, discard: true },
+        );
+      } else if (canReadDarwinPs) {
+        const processRunner = processRunnerOption.value;
+        const psOutput = yield* processRunner
+          .run({
+            command: "ps",
+            args: [
+              "-E",
+              "-ww",
+              "-o",
+              "pid=,command=",
+              "-p",
+              uncached.map((candidate) => candidate.pid).join(","),
+            ],
+            timeout: Duration.millis(MACOS_PS_TIMEOUT_MS),
+            maxOutputBytes: MACOS_PS_MAX_OUTPUT_BYTES,
+          })
+          .pipe(
+            Effect.map((result) => parsePsEnvironThreadIds(result.stdout)),
+            Effect.orElseSucceed(() => new Map<number, string | null>()),
+          );
+        for (const candidate of uncached) {
+          recordEnvThread(candidate, psOutput.get(candidate.pid) ?? null);
+        }
+      }
+    }
+
+    return hints;
+  });
 
   const rebuild = (input: {
     readonly nativeSnapshot?: NativeTelemetryClient.NativeTelemetrySnapshot;
@@ -277,14 +509,31 @@ export const make = Effect.fn("resourceTelemetry.resourceTelemetry.make")(functi
             process.startTimeMs === undefined ? [] : [[process.pid, process.startTimeMs] as const],
           ),
         );
+        const sidecarPid = Option.map(nativeHealth.hello, (hello) => hello.sidecarPid);
+        // Only probe live OS ownership when a fresh native snapshot arrived; desktop-only
+        // rebuilds reuse the last hints so stale PIDs are never re-probed after reuse.
+        const processOwnershipByPid =
+          incomingNativeSnapshot !== undefined
+            ? yield* collectOwnershipHints({
+                nativeSnapshot: incomingNativeSnapshot.snapshot,
+                sidecarPid,
+                electronRootPids,
+              })
+            : Option.isSome(nativeSnapshot)
+              ? current.lastOwnershipHints
+              : new Map<number, ProcessOwnershipHint>();
         const merged = mergeProcesses({
           serverPid: process.pid,
-          sidecarPid: Option.map(nativeHealth.hello, (hello) => hello.sidecarPid),
+          sidecarPid,
           fallbackSampledAtMs: DateTime.toEpochMillis(current.latest.readAt),
           nativeSnapshot,
           desktopSnapshot,
           electronRootPids,
           electronRootStartTimes,
+          ...(agentScope.processes === undefined
+            ? {}
+            : { agentProcesses: agentScope.processes.roots }),
+          processOwnershipByPid,
           previous: current.previous,
           counters: current.counters,
           updatePrevious: input.updatePrevious,
@@ -314,6 +563,7 @@ export const make = Effect.fn("resourceTelemetry.resourceTelemetry.make")(functi
           nativeSnapshot,
           desktopSnapshot,
           previous: merged.previous,
+          lastOwnershipHints: processOwnershipByPid,
           counters: merged.counters,
           latest: snapshot,
           lastNativeSequence:

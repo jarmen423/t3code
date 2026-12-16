@@ -372,6 +372,7 @@ interface TerminalSessionState {
   shell: string | null;
   unsubscribeData: (() => void) | null;
   unsubscribeExit: (() => void) | null;
+  unregisterAgentProcess: (() => void) | null;
   hasRunningSubprocess: boolean;
   childCommandLabel: string | null;
   runtimeEnv: Record<string, string> | null;
@@ -710,6 +711,8 @@ function cleanupProcessHandles(session: TerminalSessionState): void {
   session.unsubscribeData = null;
   session.unsubscribeExit?.();
   session.unsubscribeExit = null;
+  session.unregisterAgentProcess?.();
+  session.unregisterAgentProcess = null;
 }
 
 function enqueueProcessEvent(
@@ -3589,6 +3592,14 @@ export const makeWithOptions = Effect.fn("TerminalManager.makeWithOptions")(func
               session.shell = spawnResult.shell;
               session.pid = processPid;
               session.status = "running";
+              session.unregisterAgentProcess?.();
+              session.unregisterAgentProcess =
+                agentScope.processes?.register(
+                  processPid,
+                  "terminal",
+                  session.threadId,
+                  "terminal",
+                ) ?? null;
               liveHistories.set(session.history, Deferred.makeUnsafe<void>());
               // onExit may replay an exit immediately; accept it before subscribing.
               session.unsubscribeData = spawnResult.process.onData((data) => {
@@ -4010,6 +4021,7 @@ export const makeWithOptions = Effect.fn("TerminalManager.makeWithOptions")(func
         shell: null,
         unsubscribeData: null,
         unsubscribeExit: null,
+        unregisterAgentProcess: null,
         hasRunningSubprocess: false,
         childCommandLabel: null,
         runtimeEnv: normalizedRuntimeEnv(input.env),

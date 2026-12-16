@@ -371,25 +371,22 @@ export const writesEnvironment = <P, A, E, R>(
      * everything already here as it was.
      */
     readonly linkedCallers?: "allowed";
+    readonly action?: string;
+    readonly fullAccessRequired?: string;
   },
 ) => {
+  const action = options?.action ?? changesEnvironment;
+  const required = options?.fullAccessRequired ?? fullAccessRequired;
   const check = orchestratingCaller.pipe(
     Effect.tap((caller) =>
-      options?.linkedCallers === "allowed"
-        ? Effect.void
-        : assertNotLinked(caller, changesEnvironment),
+      options?.linkedCallers === "allowed" ? Effect.void : assertNotLinked(caller, action),
     ),
-    Effect.tap((caller) =>
-      assertFullAccessNamingLink(caller, fullAccessRequired, changesEnvironment),
-    ),
+    Effect.tap((caller) => assertFullAccessNamingLink(caller, required, action)),
   );
   return declare(
     (params: P) => check.pipe(Effect.flatMap(() => handle(params, check))),
     // Linked work never reaches a link at all; that is checked as the call goes.
-    () =>
-      orchestratingCaller.pipe(
-        Effect.tap((caller) => assertFullAccess(caller, fullAccessRequired)),
-      ),
+    () => orchestratingCaller.pipe(Effect.tap((caller) => assertFullAccess(caller, required))),
   );
 };
 

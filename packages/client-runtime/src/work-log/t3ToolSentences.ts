@@ -2025,4 +2025,38 @@ const T3_TOOL_SENTENCES: ReadonlyMap<string, T3ToolSentence> = new Map<string, T
         )}`,
     },
   ],
+  [
+    "Inspect\nInspecting\nInspected\nrunning processes and machine load",
+    {
+      detail: ({ status }: { status: string }) =>
+        msg`${select(
+          { status },
+          {
+            inProgress: "Inspecting running processes and machine load",
+            completed: "Inspected running processes and machine load",
+            failed: "Failed to inspect running processes and machine load",
+            declined: "Declined to inspect running processes and machine load",
+            stopped: "Stopped inspecting running processes and machine load",
+            other: "Inspecting running processes and machine load",
+          },
+        )}`,
+    },
+  ],
+  [
+    "Signal\nSignaling\nSignaled\na running process",
+    {
+      detail: ({ status }: { status: string }) =>
+        msg`${select(
+          { status },
+          {
+            inProgress: "Signaling a running process",
+            completed: "Signaled a running process",
+            failed: "Failed to signal a running process",
+            declined: "Declined to signal a running process",
+            stopped: "Stopped signaling a running process",
+            other: "Signaling a running process",
+          },
+        )}`,
+    },
+  ],
 ]);

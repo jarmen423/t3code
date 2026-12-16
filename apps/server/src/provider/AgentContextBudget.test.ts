@@ -22,6 +22,7 @@ import * as HostPowerMonitor from "../background/HostPowerMonitor.ts";
 import * as CheckpointStore from "../checkpointing/CheckpointStore.ts";
 import * as CloudManagedEndpointRuntime from "../cloud/ManagedEndpointRuntime.ts";
 import * as ServerConfig from "../config.ts";
+import * as ProcessDiagnostics from "../diagnostics/ProcessDiagnostics.ts";
 import * as DeviceService from "../device/DeviceService.ts";
 import * as ServerEnvironment from "../environment/ServerEnvironment.ts";
 import * as EnvironmentThemeService from "../environmentTheme.ts";
@@ -77,8 +78,11 @@ import * as PullRequestProviderRegistry from "../pullRequest/PullRequestProvider
 import * as PullRequestReadCache from "../pullRequest/PullRequestReadCache.ts";
 import * as PullRequestReviewGuideService from "../pullRequest/PullRequestReviewGuideService.ts";
 import * as PullRequestService from "../pullRequest/PullRequestService.ts";
+import * as DesktopTelemetryReceiver from "../resourceTelemetry/DesktopTelemetryReceiver.ts";
 import * as HostResources from "../resourceTelemetry/HostResources.ts";
 import * as NativeTelemetryClient from "../resourceTelemetry/NativeTelemetryClient.ts";
+import * as ResourceAttribution from "../resourceTelemetry/ResourceAttribution.ts";
+import * as ResourceTelemetry from "../resourceTelemetry/ResourceTelemetry.ts";
 import * as ServerSettings from "../serverSettings.ts";
 import * as SourceControlBuiltInDrivers from "../sourceControl/builtInDrivers.ts";
 import * as ServerSourceControlHost from "../sourceControl/ServerSourceControlHost.ts";
@@ -202,6 +206,8 @@ const layerIdentityAndStores = Layer.mergeAll(
   DocumentText.layer,
   EnvironmentThemeService.layer,
   HomeWidgets.layer,
+  DesktopTelemetryReceiver.layer,
+  ResourceAttribution.layer,
   HostResources.layer,
   ProjectStore.layer,
   ProjectionStoreV2.layer,
@@ -224,7 +230,12 @@ const layerIdentityAndStores = Layer.mergeAll(
   RepositoryIdentityResolver.layer,
 ).pipe(Layer.provideMerge(layerSecrets));
 
+const layerResourceTelemetryBudget = ResourceTelemetry.layer.pipe(
+  Layer.provideMerge(layerIdentityAndStores),
+);
+
 const layerVcs = Layer.mergeAll(
+  ProcessDiagnostics.layer,
   ServerBrowser.layer,
   GitVcsDriver.layer,
   VcsDriverRegistry.layer,
@@ -238,7 +249,7 @@ const layerVcs = Layer.mergeAll(
       }),
     ),
   ),
-).pipe(Layer.provideMerge(layerIdentityAndStores));
+).pipe(Layer.provideMerge(layerResourceTelemetryBudget));
 
 const layerSourceControlDrivers = Layer.mergeAll(
   SourceControlBuiltInDrivers.layer,

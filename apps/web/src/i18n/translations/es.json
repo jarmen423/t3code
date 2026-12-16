@@ -23681,5 +23681,165 @@
   ],
   "1d39176684bf17b3": "No se pudieron insertar las instrucciones de la habilidad. Elige un archivo de habilidad local completo y legible.",
   "215ec8bfe5df602c": "Aún se están insertando las instrucciones de la habilidad en este mensaje.",
-  "3f03e263cdc77407": "Vuelve a enviar cuando aparezcan en el borrador."
+  "3f03e263cdc77407": "Vuelve a enviar cuando aparezcan en el borrador.",
+  "98502c9bcbf5b3ee": "Inspeccionar procesos en ejecución y carga de la máquina",
+  "393376ee5bea4516": "Enviar señal a un proceso en ejecución",
+  "06a45a336d2926ec": "Abrir procesos",
+  "1d535521d5a4fb6b": "Este entorno no pudo informar la telemetría de procesos.",
+  "e99bed3b26ee78e2": "Procesos",
+  "cf534017ba64743e": "La API del portapapeles no está disponible al copiar el PID.",
+  "0ab1a93d0bcada12": "No se pudo copiar el PID al portapapeles.",
+  "6784eed20f2a08e6": ["PID ", ["pid"], " copiado"],
+  "2d59ed6e5fb1ce7c": ["Copiar PID ", ["pid"]],
+  "9978804167ea8a30": "Copiar PID",
+  "6171442f6227e1bb": [
+    "Incluye ",
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " subproceso oculto"],
+        "other": [["count"], " subprocesos ocultos"]
+      }
+    ]
+  ],
+  "3366714782a6af9b": ["Tiempo de CPU: ", ["time"]],
+  "9ac76875183f69a1": ["Pico: ", ["peak"]],
+  "b2c6884e9fe0c2d6": ["No se pudo enviar ", ["signal"]],
+  "276111952a60bef7": ["El proceso ", ["pid"], " no recibió la señal"],
+  "db58f1e3b5bc236e": ["Se envió ", ["signal"], " al PID ", ["pid"]],
+  "0bd84d799e5b3900": ["PID ", ["pid"]],
+  "965c943eed7e2529": "Procesos",
+  "26ebf66d1cef18d6": "Inactivo",
+  "2543655df54b5176": "Activo",
+  "d42d35c07e113c0e": "No hay procesos activos para este hilo.",
+  "178e0f62e7514791": "Ver todo",
+  "600b18189e5ab76b": "Señal",
+  "ff1728d6a7065373": "Trabajando",
+  "946196e49bad6204": "Resueltos",
+  "fd3f23d69c14248f": "Pospuestos",
+  "6e1cf7870eb5af9c": "En pausa",
+  "9a06fd459ce858b9": "En vivo",
+  "19f49d6dd1bd57a7": "Todas las máquinas",
+  "5f02e52a299a42f9": "Barra lateral",
+  "f3fdc8f43236bca4": "RAM",
+  "e1dcd8e2bbacfe12": "Conectando con el monitor de procesos",
+  "0f48da7361ffb48e": "Muestreando CPU, memoria y árboles de procesos en vivo de los entornos conectados.",
+  "970a276989f30f14": "No hay procesos coincidentes",
+  "5ad7eb2596201a8d": "No se detectaron procesos en ejecución",
+  "e57981170800148a": "Borra el filtro para ver todos los hilos y procesos activos.",
+  "cb1f5f46766ae028": "Los procesos iniciados por hilos de agentes y terminales activos aparecerán aquí en vivo.",
+  "77a8aff429f10e37": "Proveedores compartidos y sistema T3",
+  "18cd73a2cf0ead77": "Tiempo activo",
+  "5e0c0354a6c8b204": "Propietario",
+  "82e3685f54b31d4b": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " terminal"],
+        "other": [["count"], " terminales"]
+      }
+    ]
+  ],
+  "74946a3ebd0291dc": [
+    [
+      "threadCount",
+      "plural",
+      {
+        "one": [["threadCount"], " hilo"],
+        "other": [["threadCount"], " hilos"]
+      }
+    ],
+    " · ",
+    [
+      "processCount",
+      "plural",
+      {
+        "one": [["processCount"], " proceso"],
+        "other": [["processCount"], " procesos"]
+      }
+    ]
+  ],
+  "9459d687cdcb8d3b": ["Abrir hilo: ", ["title"]],
+  "d23d2f1ef494146d": ["Contraer procesos de ", ["title"]],
+  "d7904047c7bba48b": ["Expandir procesos de ", ["title"]],
+  "0325345a208bc875": "Activos",
+  "0308bab3285da649": "Pospuestos",
+  "8e4718c779c60cce": "Resueltos",
+  "c4dbb6883ec24931": "Otros hilos",
+  "7063ce72c6b4e142": [["machine"], " está sin conexión."],
+  "a1063881b97a9160": ["El acceso a diagnósticos no está habilitado para ", ["machine"], "."],
+  "e24b17db544db34d": [["machine"], ": ", ["message"]],
+  "77da7efd863ebea0": ["El monitor de procesos en ", ["machine"], " se está iniciando."],
+  "f23a6f45b72a904e": [
+    "El monitor de procesos en ",
+    ["machine"],
+    " no está disponible: ",
+    ["detail"]
+  ],
+  "76463eaad0206a20": ["El monitor de procesos en ", ["machine"], " no está disponible."],
+  "77b412babfa42110": "Todas las máquinas",
+  "d0311f72987298d4": "Filtrar hilo, proceso, PID...",
+  "0daaa1a23a40a80a": "Filtrar procesos",
+  "d0ac2ff90b2a5867": "Filtrar por máquina",
+  "b63425e5e11f44c4": "Ordenar procesos",
+  "3119b15a6c974888": "Reanudar actualizaciones en vivo",
+  "4b963c947bc1e224": "Pausar actualizaciones en vivo",
+  "d63308a8ed33e6e5": "Abrir configuración de Diagnósticos",
+  "d511507ba91287aa": "Diagnósticos e historial",
+  "40abe777b4ef459c": "CPU total",
+  "b17d79151c7dc220": ["Agentes: ", ["percent"], "%"],
+  "dc765c8fbc0488a5": "Memoria total",
+  "2fa792f7490fbb1b": ["Agentes: ", ["memory"]],
+  "f71c5023537610ad": "Hilos activos",
+  "345791e996dd194b": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " proceso de hilo"],
+        "other": [["count"], " procesos de hilo"]
+      }
+    ]
+  ],
+  "14e04a63f137af06": "Todos los procesos",
+  "078cf3d0036e4af0": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " compartido o del sistema"],
+        "other": [["count"], " compartidos o del sistema"]
+      }
+    ]
+  ],
+  "06b3e320ae94368c": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "Procesos en ejecución y carga de la máquina inspeccionados",
+        "declined": "Se rechazó inspeccionar procesos en ejecución y carga de la máquina",
+        "failed": "Error al inspeccionar procesos en ejecución y carga de la máquina",
+        "inProgress": "Inspeccionando procesos en ejecución y carga de la máquina",
+        "other": "Inspeccionando procesos en ejecución y carga de la máquina",
+        "stopped": "Se detuvo la inspección de procesos y carga de la máquina"
+      }
+    ]
+  ],
+  "4cbdc96ddc4ab612": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "Señal enviada a un proceso en ejecución",
+        "declined": "Se rechazó enviar señal a un proceso en ejecución",
+        "failed": "Error al enviar señal a un proceso en ejecución",
+        "inProgress": "Enviando señal a un proceso en ejecución",
+        "other": "Enviando señal a un proceso en ejecución",
+        "stopped": "Se detuvo el envío de señal a un proceso en ejecución"
+      }
+    ]
+  ]
 }

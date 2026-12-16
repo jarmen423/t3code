@@ -1880,20 +1880,29 @@ export const makeClaudeQueryRunner = (
               providerProcesses.register,
               launchChild,
             );
+            const registerProcess = (pid: number) => {
+              const unregister = agentScope.processes?.register(
+                pid,
+                "claude",
+                input.untracked ? undefined : input.threadId,
+              );
+              if (unregister) {
+                child.once("exit", unregister);
+                child.once("error", unregister);
+              }
+            };
             if (unit === undefined) {
               const track = (pid: number) => {
-                const unregister = agentScope.processes?.register(
-                  pid,
-                  "claude",
-                  input.untracked ? undefined : input.threadId,
-                );
-                if (unregister) child.once("exit", unregister);
+                registerProcess(pid);
                 const tracker = trackDescendants(pid, `${CLAUDE_CLI_MARKER_ENV}=${cliId}`);
                 child.once("exit", () => runFork(tracker.stop));
                 descendants = tracker;
               };
               if (child.pid !== undefined) track(child.pid);
               else child.once("spawn", () => child.pid !== undefined && track(child.pid));
+            } else {
+              if (child.pid !== undefined) registerProcess(child.pid);
+              else child.once("spawn", () => child.pid !== undefined && registerProcess(child.pid));
             }
             return child;
           }
@@ -1903,11 +1912,24 @@ export const makeClaudeQueryRunner = (
             signal: spawnOptions.signal,
             windowsHide: true,
           });
+          const registerWinProcess = (pid: number) => {
+            const unregister = agentScope.processes?.register(
+              pid,
+              "claude",
+              input.untracked ? undefined : input.threadId,
+            );
+            if (unregister) {
+              child.once("exit", unregister);
+              child.once("error", unregister);
+            }
+            if (unit !== undefined && stopScope !== undefined) {
+              // The job holds what the CLI starts, including work whose shell has exited.
+              runFork(agentScope.hold(unit, pid));
+            }
+          };
+          if (child.pid !== undefined) registerWinProcess(child.pid);
+          else child.once("spawn", () => child.pid !== undefined && registerWinProcess(child.pid));
           if (unit !== undefined && stopScope !== undefined) {
-            // The job holds what the CLI starts, including work whose shell has exited.
-            const hold = (pid: number) => runFork(agentScope.hold(unit, pid));
-            if (child.pid !== undefined) hold(child.pid);
-            else child.once("spawn", () => child.pid !== undefined && hold(child.pid));
             child.once("exit", stopScope);
           }
           child.stderr.setEncoding("utf8").on("data", (chunk: string) => options.stderr?.(chunk));
@@ -3008,6 +3030,7 @@ export const CLAUDE_READ_ONLY_T3_MCP_ALLOWED_TOOLS: ReadonlyArray<string> = [
   "mcp__t3-code__t3_thread_search",
   "mcp__t3-code__t3_preview_list",
   "mcp__t3-code__t3_environment_read",
+  "mcp__t3-code__t3_environment_processes",
   "mcp__t3-code__t3_environment_links",
   "mcp__t3-code__t3_mcp_servers_read",
   "mcp__t3-code__t3_theme_read",

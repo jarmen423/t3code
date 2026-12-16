@@ -2,17 +2,25 @@ import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as Scope from "effect/Scope";
 
+export type AgentProcessKind = "agent" | "terminal";
+
 export interface AgentProcess {
   readonly agent: string;
   readonly threadId?: string | undefined;
+  readonly kind?: AgentProcessKind | undefined;
   readonly registeredAt: number;
 }
 
 export interface AgentScopeShape {
-  /** On macOS the native monitor can only identify an agent tree by its live root PID. */
+  /** Live root PIDs of agent and terminal process trees for attribution across all platforms. */
   readonly processes?: {
     readonly roots: ReadonlyMap<number, AgentProcess>;
-    readonly register: (pid: number, agent: string, threadId?: string) => () => void;
+    readonly register: (
+      pid: number,
+      agent: string,
+      threadId?: string,
+      kind?: AgentProcessKind,
+    ) => () => void;
   };
   readonly wrap: (input: {
     readonly command: string;
@@ -67,10 +75,11 @@ export function trackAgentProcess(
   pid: number,
   agent: string,
   threadId?: string,
+  kind?: AgentProcessKind,
 ) {
   if (!processes) return Effect.void;
   return Effect.uninterruptible(
-    Effect.sync(() => processes.register(pid, agent, threadId)).pipe(
+    Effect.sync(() => processes.register(pid, agent, threadId, kind)).pipe(
       Effect.flatMap((unregister) => Scope.addFinalizer(scope, Effect.sync(unregister))),
     ),
   );

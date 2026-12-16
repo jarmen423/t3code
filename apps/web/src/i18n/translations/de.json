@@ -23752,5 +23752,160 @@
   ],
   "1d39176684bf17b3": "Die Skill-Anweisungen konnten nicht eingefügt werden. Wähle eine vollständige, lesbare lokale Skill-Datei.",
   "215ec8bfe5df602c": "Die Skill-Anweisungen werden noch in diese Nachricht eingefügt.",
-  "3f03e263cdc77407": "Sende erneut, sobald sie im Entwurf erscheinen."
+  "3f03e263cdc77407": "Sende erneut, sobald sie im Entwurf erscheinen.",
+  "98502c9bcbf5b3ee": "Laufende Prozesse und Maschinenlast prüfen",
+  "393376ee5bea4516": "Signal an einen laufenden Prozess senden",
+  "06a45a336d2926ec": "Prozesse öffnen",
+  "1d535521d5a4fb6b": "Diese Umgebung konnte keine Prozesstelemetrie melden.",
+  "e99bed3b26ee78e2": "Prozesse",
+  "cf534017ba64743e": "Zwischenablage-API ist beim Kopieren der PID nicht verfügbar.",
+  "0ab1a93d0bcada12": "PID konnte nicht in die Zwischenablage kopiert werden.",
+  "6784eed20f2a08e6": ["PID ", ["pid"], " kopiert"],
+  "2d59ed6e5fb1ce7c": ["PID ", ["pid"], " kopieren"],
+  "9978804167ea8a30": "PID kopieren",
+  "6171442f6227e1bb": [
+    "Enthält ",
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " ausgeblendeten Unterprozess"],
+        "other": [["count"], " ausgeblendete Unterprozesse"]
+      }
+    ]
+  ],
+  "3366714782a6af9b": ["CPU-Zeit: ", ["time"]],
+  "9ac76875183f69a1": ["Spitze: ", ["peak"]],
+  "b2c6884e9fe0c2d6": [["signal"], " konnte nicht gesendet werden"],
+  "276111952a60bef7": ["Prozess ", ["pid"], " erhielt kein Signal"],
+  "db58f1e3b5bc236e": [["signal"], " an PID ", ["pid"], " gesendet"],
+  "0bd84d799e5b3900": ["PID ", ["pid"]],
+  "965c943eed7e2529": "Prozesse",
+  "26ebf66d1cef18d6": "Inaktiv",
+  "2543655df54b5176": "Aktiv",
+  "d42d35c07e113c0e": "Keine aktiven Prozesse für diesen Thread.",
+  "178e0f62e7514791": "Alle anzeigen",
+  "600b18189e5ab76b": "Signal",
+  "ff1728d6a7065373": "Arbeitet",
+  "946196e49bad6204": "Erledigt",
+  "fd3f23d69c14248f": "Zurückgestellt",
+  "6e1cf7870eb5af9c": "Pausiert",
+  "9a06fd459ce858b9": "Live",
+  "19f49d6dd1bd57a7": "Alle Maschinen",
+  "5f02e52a299a42f9": "Seitenleiste",
+  "f3fdc8f43236bca4": "RAM",
+  "e1dcd8e2bbacfe12": "Verbindung zum Prozessmonitor wird hergestellt",
+  "0f48da7361ffb48e": "Live-CPU-, Speicher- und Prozessbäume verbundener Umgebungen werden erfasst.",
+  "970a276989f30f14": "Keine passenden Prozesse",
+  "5ad7eb2596201a8d": "Keine laufenden Prozesse erkannt",
+  "e57981170800148a": "Leere den Filter, um alle aktiven Threads und Prozesse zu sehen.",
+  "cb1f5f46766ae028": "Von aktiven Agent-Threads und Terminals gestartete Prozesse erscheinen hier live.",
+  "77a8aff429f10e37": "Geteilte Anbieter & T3-System",
+  "18cd73a2cf0ead77": "Laufzeit",
+  "5e0c0354a6c8b204": "Eigentümer",
+  "82e3685f54b31d4b": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " Terminal"],
+        "other": [["count"], " Terminals"]
+      }
+    ]
+  ],
+  "74946a3ebd0291dc": [
+    [
+      "threadCount",
+      "plural",
+      {
+        "one": [["threadCount"], " Thread"],
+        "other": [["threadCount"], " Threads"]
+      }
+    ],
+    " · ",
+    [
+      "processCount",
+      "plural",
+      {
+        "one": [["processCount"], " Prozess"],
+        "other": [["processCount"], " Prozesse"]
+      }
+    ]
+  ],
+  "9459d687cdcb8d3b": ["Thread öffnen: ", ["title"]],
+  "d23d2f1ef494146d": ["Prozesse für ", ["title"], " einklappen"],
+  "d7904047c7bba48b": ["Prozesse für ", ["title"], " ausklappen"],
+  "0325345a208bc875": "Aktiv",
+  "0308bab3285da649": "Zurückgestellt",
+  "8e4718c779c60cce": "Erledigt",
+  "c4dbb6883ec24931": "Weitere Threads",
+  "7063ce72c6b4e142": [["machine"], " ist offline."],
+  "a1063881b97a9160": ["Diagnosezugriff ist für ", ["machine"], " nicht aktiviert."],
+  "e24b17db544db34d": [["machine"], ": ", ["message"]],
+  "77da7efd863ebea0": ["Prozessmonitor auf ", ["machine"], " startet."],
+  "f23a6f45b72a904e": ["Prozessmonitor auf ", ["machine"], " ist nicht verfügbar: ", ["detail"]],
+  "76463eaad0206a20": ["Prozessmonitor auf ", ["machine"], " ist nicht verfügbar."],
+  "77b412babfa42110": "Alle Maschinen",
+  "d0311f72987298d4": "Thread, Prozess, PID filtern...",
+  "0daaa1a23a40a80a": "Prozesse filtern",
+  "d0ac2ff90b2a5867": "Nach Maschine filtern",
+  "b63425e5e11f44c4": "Prozesse sortieren",
+  "3119b15a6c974888": "Live-Updates fortsetzen",
+  "4b963c947bc1e224": "Live-Updates pausieren",
+  "d63308a8ed33e6e5": "Diagnose-Einstellungen öffnen",
+  "d511507ba91287aa": "Diagnose & Verlauf",
+  "40abe777b4ef459c": "CPU gesamt",
+  "b17d79151c7dc220": ["Agents: ", ["percent"], "%"],
+  "dc765c8fbc0488a5": "Speicher gesamt",
+  "2fa792f7490fbb1b": ["Agents: ", ["memory"]],
+  "f71c5023537610ad": "Aktive Threads",
+  "345791e996dd194b": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " Thread-Prozess"],
+        "other": [["count"], " Thread-Prozesse"]
+      }
+    ]
+  ],
+  "14e04a63f137af06": "Alle Prozesse",
+  "078cf3d0036e4af0": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " geteilt oder System"],
+        "other": [["count"], " geteilt oder System"]
+      }
+    ]
+  ],
+  "06b3e320ae94368c": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "Laufende Prozesse und Maschinenlast geprüft",
+        "declined": "Prüfung von Prozessen und Maschinenlast abgelehnt",
+        "failed": "Prüfung von Prozessen und Maschinenlast fehlgeschlagen",
+        "inProgress": "Laufende Prozesse und Maschinenlast werden geprüft",
+        "other": "Laufende Prozesse und Maschinenlast werden geprüft",
+        "stopped": "Prüfung von Prozessen und Maschinenlast gestoppt"
+      }
+    ]
+  ],
+  "4cbdc96ddc4ab612": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "Signal an laufenden Prozess gesendet",
+        "declined": "Senden eines Signals an einen Prozess abgelehnt",
+        "failed": "Signal an laufenden Prozess fehlgeschlagen",
+        "inProgress": "Signal wird an laufenden Prozess gesendet",
+        "other": "Signal wird an laufenden Prozess gesendet",
+        "stopped": "Senden eines Signals an einen Prozess gestoppt"
+      }
+    ]
+  ]
 }

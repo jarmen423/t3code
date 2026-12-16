@@ -105,11 +105,31 @@ const MAX_TRACKED_THREADS = 500;
 const unitName = (name: string, suffix: string) =>
   `t3code-${name}-${NodeCrypto.randomUUID().slice(0, 8)}.${suffix}`;
 
+function makeProcessRegistry(clock: Clock.Clock): NonNullable<AgentScopeShape["processes"]> {
+  const roots = new Map<number, AgentProcess>();
+  return {
+    roots,
+    register(pid, agent, threadId, kind) {
+      const entry: AgentProcess = {
+        agent,
+        threadId,
+        ...(kind === undefined ? {} : { kind }),
+        registeredAt: clock.currentTimeMillisUnsafe(),
+      };
+      roots.set(pid, entry);
+      return () => {
+        if (roots.get(pid) === entry) roots.delete(pid);
+      };
+    },
+  };
+}
+
 // A job is created only once the agent runs, so a unit that is never held costs nothing.
-function makeWindows(): AgentScopeShape {
+function makeWindows(processes: NonNullable<AgentScopeShape["processes"]>): AgentScopeShape {
   const jobs = new Map<string, WindowsKillJob>();
   return {
     ...AgentScope.defaultValue(),
+    processes,
     wrap: ({ command, args, name }) =>
       Effect.sync(() => ({ command, args, unit: unitName(name, "job") })),
     hold: (unit, pid) =>
@@ -130,25 +150,16 @@ function makeWindows(): AgentScopeShape {
 
 export const make = Effect.gen(function* () {
   const platform = yield* HostProcess.Platform;
-  if (platform === "win32") return makeWindows();
+  const clock = yield* Clock.Clock;
+  const processes = makeProcessRegistry(clock);
+  if (platform === "win32") return makeWindows(processes);
   if (platform === "darwin") {
-    const clock = yield* Clock.Clock;
-    const roots = new Map<number, AgentProcess>();
     return {
       ...AgentScope.defaultValue(),
-      processes: {
-        roots,
-        register(pid, agent, threadId) {
-          const entry = { agent, threadId, registeredAt: clock.currentTimeMillisUnsafe() };
-          roots.set(pid, entry);
-          return () => {
-            if (roots.get(pid) === entry) roots.delete(pid);
-          };
-        },
-      },
+      processes,
     } satisfies AgentScopeShape;
   }
-  if (platform !== "linux") return AgentScope.defaultValue();
+  if (platform !== "linux") return { ...AgentScope.defaultValue(), processes };
 
   const runner = yield* ProcessRunner.ProcessRunner;
   const fileSystem = yield* FileSystem.FileSystem;
@@ -533,6 +544,7 @@ export const make = Effect.gen(function* () {
   });
 
   return {
+    processes,
     wrap: Effect.fn("AgentScope.wrap")(function* ({
       command,
       args,

@@ -14403,5 +14403,35 @@
     "»."
   ],
   "1d39176684bf17b3": "No se pudieron insertar las instrucciones de la habilidad. Elige un archivo de habilidad local completo y legible.",
-  "184a922d82984a2b": "Estas instrucciones de la habilidad harían que el mensaje fuera demasiado largo para enviarlo. Acorta el borrador o elige una habilidad más corta."
+  "184a922d82984a2b": "Estas instrucciones de la habilidad harían que el mensaje fuera demasiado largo para enviarlo. Acorta el borrador o elige una habilidad más corta.",
+  "98502c9bcbf5b3ee": "Inspeccionar procesos en ejecución y carga de la máquina",
+  "393376ee5bea4516": "Enviar señal a un proceso en ejecución",
+  "06b3e320ae94368c": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "Procesos en ejecución y carga de la máquina inspeccionados",
+        "declined": "Se rechazó inspeccionar procesos en ejecución y carga de la máquina",
+        "failed": "Error al inspeccionar procesos en ejecución y carga de la máquina",
+        "inProgress": "Inspeccionando procesos en ejecución y carga de la máquina",
+        "other": "Inspeccionando procesos en ejecución y carga de la máquina",
+        "stopped": "Se detuvo la inspección de procesos y carga de la máquina"
+      }
+    ]
+  ],
+  "4cbdc96ddc4ab612": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "Señal enviada a un proceso en ejecución",
+        "declined": "Se rechazó enviar señal a un proceso en ejecución",
+        "failed": "Error al enviar señal a un proceso en ejecución",
+        "inProgress": "Enviando señal a un proceso en ejecución",
+        "other": "Enviando señal a un proceso en ejecución",
+        "stopped": "Se detuvo el envío de señal a un proceso en ejecución"
+      }
+    ]
+  ]
 }

@@ -4,19 +4,28 @@ import {
   ExecutionEnvironmentDescriptor,
   HostPressureLevel,
   McpServerName,
+  NonNegativeInt,
   OrchestratorMcpEnvironmentTarget,
   OrchestratorMcpFailure,
+  PositiveInt,
   ProjectId,
+  ResourceTelemetryProcessCategory,
+  ResourceTelemetryProcessOwnerKind,
+  ResourceTelemetrySourceStatus,
+  ServerProcessSignal,
   ServerSettings,
   SecretRef,
   ServerSettingsPatch,
+  ThreadId,
   TrimmedNonEmptyString,
 } from "@t3tools/contracts";
 import * as Schema from "effect/Schema";
 import { Tool, Toolkit } from "effect/ai";
+import * as ProcessDiagnostics from "../../../diagnostics/ProcessDiagnostics.ts";
 import * as ServerEnvironment from "../../../environment/ServerEnvironment.ts";
 import * as McpSignIn from "../../../mcpApps/McpSignIn.ts";
 import * as HostResources from "../../../resourceTelemetry/HostResources.ts";
+import * as ResourceTelemetry from "../../../resourceTelemetry/ResourceTelemetry.ts";
 import * as ThreadCommandExecutor from "../../../orchestration-v2/ThreadCommandExecutor.ts";
 import * as ThreadManagementService from "../../../orchestration-v2/ThreadManagementService.ts";
 import * as Project from "../../../project/ProjectService.ts";
@@ -68,7 +77,7 @@ const Machine = Schema.Struct({
 const EnvironmentReadTool = Tool.make("t3_environment_read", {
   ...shared,
   description:
-    "Read this server's identity, preferences and current machine load. To pick the least loaded machine, read each linked environment and compare `machine`. Providers and models: `orchestrator_capabilities`.",
+    "Read this server's identity, preferences and current machine load. To pick the least loaded machine, read each linked environment and compare `machine`. For per-thread processes/PIDs: `t3_environment_processes`. Providers and models: `orchestrator_capabilities`.",
   parameters: Schema.Struct({ environmentId: OrchestratorMcpEnvironmentTarget }),
   success: Schema.Struct({
     environmentId: ExecutionEnvironmentDescriptor.fields.environmentId,
@@ -82,6 +91,94 @@ const EnvironmentReadTool = Tool.make("t3_environment_read", {
 })
   .annotate(Tool.Readonly, true)
   .annotate(Tool.Destructive, false);
+
+const ProcessEntry = Schema.Struct({
+  pid: PositiveInt,
+  ppid: NonNegativeInt,
+  startTimeMs: NonNegativeInt,
+  name: Schema.String,
+  category: ResourceTelemetryProcessCategory,
+  ownerKind: Schema.optionalKey(ResourceTelemetryProcessOwnerKind),
+  ownerLabel: Schema.optionalKey(Schema.String),
+  cpuPercent: Schema.Number,
+  memoryMb: Schema.Number,
+  runTimeSec: NonNegativeInt,
+  signalable: Schema.Boolean,
+});
+
+const ThreadProcessGroup = Schema.Struct({
+  threadId: ThreadId,
+  title: Schema.NullOr(Schema.String),
+  projectId: Schema.NullOr(ProjectId),
+  isCaller: Schema.Boolean,
+  processCount: NonNegativeInt,
+  omittedCount: NonNegativeInt,
+  cpuPercent: Schema.Number,
+  memoryMb: Schema.Number,
+  processes: Schema.Array(ProcessEntry),
+});
+
+const processShared = {
+  ...shared,
+  dependencies: [
+    ...shared.dependencies,
+    ResourceTelemetry.ResourceTelemetry,
+    ProcessDiagnostics.ProcessDiagnostics,
+  ],
+};
+
+const EnvironmentProcessesTool = Tool.make("t3_environment_processes", {
+  ...processShared,
+  description:
+    "Inspect live machine load and T3 processes grouped by owning agent thread (PID, CPU%, RAM, uptime) on this or a linked environment. Use when checking machine headroom or diagnosing slow/runaway processes.",
+  parameters: Schema.Struct({
+    environmentId: OrchestratorMcpEnvironmentTarget,
+    threadId: Schema.optional(ThreadId),
+    includeSystem: Schema.optional(Schema.Boolean),
+  }),
+  success: Schema.Struct({
+    environmentId: ExecutionEnvironmentDescriptor.fields.environmentId,
+    label: Schema.String,
+    callerThreadId: Schema.NullOr(ThreadId),
+    sampledAt: Schema.String,
+    monitorStatus: ResourceTelemetrySourceStatus,
+    attributionNote: Schema.optionalKey(Schema.String),
+    machine: Machine,
+    totals: Schema.Struct({
+      threadCount: NonNegativeInt,
+      processCount: NonNegativeInt,
+      cpuPercent: Schema.Number,
+      memoryMb: Schema.Number,
+    }),
+    threads: Schema.Array(ThreadProcessGroup),
+    sharedAndSystem: Schema.Struct({
+      processCount: NonNegativeInt,
+      omittedCount: NonNegativeInt,
+      cpuPercent: Schema.Number,
+      memoryMb: Schema.Number,
+      processes: Schema.Array(ProcessEntry),
+    }),
+  }),
+})
+  .annotate(Tool.Readonly, true)
+  .annotate(Tool.Destructive, false);
+
+const EnvironmentProcessSignalTool = Tool.make("t3_environment_process_signal", {
+  ...processShared,
+  description:
+    "Send SIGINT or SIGKILL to a signalable child process owned by the calling thread on this environment only (never shared provider daemons, server internals, or other threads), using pid and startTimeMs from `t3_environment_processes`.",
+  parameters: Schema.Struct({
+    pid: PositiveInt,
+    startTimeMs: NonNegativeInt,
+    signal: ServerProcessSignal,
+  }),
+  success: Schema.Struct({
+    pid: PositiveInt,
+    signal: ServerProcessSignal,
+    signaled: Schema.Boolean,
+    message: Schema.NullOr(Schema.String),
+  }),
+}).annotate(Tool.Destructive, true);
 const EnvironmentPreferencesTool = Tool.make("t3_environment_preferences_update", {
   ...shared,
   description:
@@ -152,6 +249,8 @@ const McpServerUpdateTool = Tool.make("t3_mcp_server_update", {
 }).annotate(Tool.Destructive, true);
 export const EnvironmentToolkit = Toolkit.make(
   EnvironmentReadTool,
+  EnvironmentProcessesTool,
+  EnvironmentProcessSignalTool,
   EnvironmentPreferencesTool,
   McpServersReadTool,
   McpServerUpdateTool,

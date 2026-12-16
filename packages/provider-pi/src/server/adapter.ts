@@ -526,9 +526,11 @@ export const makePiAdapter = Effect.fn("makePiAdapter")(function* (options: PiAd
             cwd,
             env: launch.env,
             hold: (pid) =>
-              scopeUnit === undefined
-                ? trackAgentProcess(agentScope, connectionScope, pid, "pi", input.threadId)
-                : agentScope.hold(scopeUnit, pid),
+              trackAgentProcess(agentScope, connectionScope, pid, "pi", input.threadId).pipe(
+                Effect.andThen(
+                  scopeUnit === undefined ? Effect.void : agentScope.hold(scopeUnit, pid),
+                ),
+              ),
           });
           // Its tools carry T3CODE_THREAD_ID, so port discovery must scan while Pi runs.
           const trackAgent = host.trackAgent;

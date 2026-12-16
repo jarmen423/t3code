@@ -25378,5 +25378,172 @@
   ],
   "1d39176684bf17b3": "Nie udało się wstawić instrukcji umiejętności. Wybierz kompletny, czytelny lokalny plik umiejętności.",
   "215ec8bfe5df602c": "Nadal trwa wstawianie instrukcji umiejętności do tej wiadomości.",
-  "3f03e263cdc77407": "Wyślij ponownie, gdy pojawią się w wersji roboczej."
+  "3f03e263cdc77407": "Wyślij ponownie, gdy pojawią się w wersji roboczej.",
+  "98502c9bcbf5b3ee": "Sprawdź uruchomione procesy i obciążenie maszyny",
+  "393376ee5bea4516": "Wyślij sygnał do uruchomionego procesu",
+  "06a45a336d2926ec": "Otwórz procesy",
+  "1d535521d5a4fb6b": "To środowisko nie mogło przesłać telemetrii procesów.",
+  "e99bed3b26ee78e2": "Procesy",
+  "cf534017ba64743e": "Interfejs schowka jest niedostępny podczas kopiowania PID.",
+  "0ab1a93d0bcada12": "Nie udało się skopiować PID do schowka.",
+  "6784eed20f2a08e6": ["Skopiowano PID ", ["pid"]],
+  "2d59ed6e5fb1ce7c": ["Kopiuj PID ", ["pid"]],
+  "9978804167ea8a30": "Kopiuj PID",
+  "6171442f6227e1bb": [
+    "Zawiera ",
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " ukryty podproces"],
+        "few": [["count"], " ukryte podprocesy"],
+        "many": [["count"], " ukrytych podprocesów"],
+        "other": [["count"], " ukrytego podprocesu"]
+      }
+    ]
+  ],
+  "3366714782a6af9b": ["Czas CPU: ", ["time"]],
+  "9ac76875183f69a1": ["Szczyt: ", ["peak"]],
+  "b2c6884e9fe0c2d6": ["Nie udało się wysłać ", ["signal"]],
+  "276111952a60bef7": ["Proces ", ["pid"], " nie otrzymał sygnału"],
+  "db58f1e3b5bc236e": ["Wysłano ", ["signal"], " do PID ", ["pid"]],
+  "0bd84d799e5b3900": ["PID ", ["pid"]],
+  "965c943eed7e2529": "Procesy",
+  "26ebf66d1cef18d6": "Bezczynny",
+  "2543655df54b5176": "Aktywny",
+  "d42d35c07e113c0e": "Brak aktywnych procesów dla tego wątku.",
+  "178e0f62e7514791": "Pokaż wszystkie",
+  "600b18189e5ab76b": "Sygnał",
+  "ff1728d6a7065373": "Pracuje",
+  "946196e49bad6204": "Zakończone",
+  "fd3f23d69c14248f": "Odłożone",
+  "6e1cf7870eb5af9c": "Wstrzymano",
+  "9a06fd459ce858b9": "Na żywo",
+  "19f49d6dd1bd57a7": "Wszystkie maszyny",
+  "5f02e52a299a42f9": "Pasek boczny",
+  "f3fdc8f43236bca4": "RAM",
+  "e1dcd8e2bbacfe12": "Łączenie z monitorem procesów",
+  "0f48da7361ffb48e": "Pobieranie na żywo danych CPU, pamięci i drzew procesów z połączonych środowisk.",
+  "970a276989f30f14": "Brak pasujących procesów",
+  "5ad7eb2596201a8d": "Nie wykryto uruchomionych procesów",
+  "e57981170800148a": "Wyczyść filtr, aby zobaczyć wszystkie aktywne wątki i procesy.",
+  "cb1f5f46766ae028": "Procesy uruchamiane przez aktywne wątki agentów i terminale pojawią się tutaj na żywo.",
+  "77a8aff429f10e37": "Współdzieleni dostawcy i system T3",
+  "18cd73a2cf0ead77": "Czas działania",
+  "5e0c0354a6c8b204": "Właściciel",
+  "82e3685f54b31d4b": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " terminal"],
+        "few": [["count"], " terminale"],
+        "many": [["count"], " terminali"],
+        "other": [["count"], " terminala"]
+      }
+    ]
+  ],
+  "74946a3ebd0291dc": [
+    [
+      "threadCount",
+      "plural",
+      {
+        "one": [["threadCount"], " wątek"],
+        "few": [["threadCount"], " wątki"],
+        "many": [["threadCount"], " wątków"],
+        "other": [["threadCount"], " wątku"]
+      }
+    ],
+    " · ",
+    [
+      "processCount",
+      "plural",
+      {
+        "one": [["processCount"], " proces"],
+        "few": [["processCount"], " procesy"],
+        "many": [["processCount"], " procesów"],
+        "other": [["processCount"], " procesu"]
+      }
+    ]
+  ],
+  "9459d687cdcb8d3b": ["Otwórz wątek: ", ["title"]],
+  "d23d2f1ef494146d": ["Zwiń procesy dla ", ["title"]],
+  "d7904047c7bba48b": ["Rozwiń procesy dla ", ["title"]],
+  "0325345a208bc875": "Aktywne",
+  "0308bab3285da649": "Odłożone",
+  "8e4718c779c60cce": "Zakończone",
+  "c4dbb6883ec24931": "Inne wątki",
+  "7063ce72c6b4e142": [["machine"], " jest offline."],
+  "a1063881b97a9160": ["Dostęp do diagnostyki nie jest włączony dla ", ["machine"], "."],
+  "e24b17db544db34d": [["machine"], ": ", ["message"]],
+  "77da7efd863ebea0": ["Monitor procesów na ", ["machine"], " uruchamia się."],
+  "f23a6f45b72a904e": ["Monitor procesów na ", ["machine"], " jest niedostępny: ", ["detail"]],
+  "76463eaad0206a20": ["Monitor procesów na ", ["machine"], " jest niedostępny."],
+  "77b412babfa42110": "Wszystkie maszyny",
+  "d0311f72987298d4": "Filtruj wątek, proces, PID...",
+  "0daaa1a23a40a80a": "Filtruj procesy",
+  "d0ac2ff90b2a5867": "Filtruj według maszyny",
+  "b63425e5e11f44c4": "Sortuj procesy",
+  "3119b15a6c974888": "Wznów aktualizacje na żywo",
+  "4b963c947bc1e224": "Wstrzymaj aktualizacje na żywo",
+  "d63308a8ed33e6e5": "Otwórz ustawienia diagnostyki",
+  "d511507ba91287aa": "Diagnostyka i historia",
+  "40abe777b4ef459c": "Łączne CPU",
+  "b17d79151c7dc220": ["Agenci: ", ["percent"], "%"],
+  "dc765c8fbc0488a5": "Łączna pamięć",
+  "2fa792f7490fbb1b": ["Agenci: ", ["memory"]],
+  "f71c5023537610ad": "Aktywne wątki",
+  "345791e996dd194b": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " proces wątku"],
+        "few": [["count"], " procesy wątków"],
+        "many": [["count"], " procesów wątków"],
+        "other": [["count"], " procesu wątku"]
+      }
+    ]
+  ],
+  "14e04a63f137af06": "Wszystkie procesy",
+  "078cf3d0036e4af0": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " współdzielony lub systemowy"],
+        "few": [["count"], " współdzielone lub systemowe"],
+        "many": [["count"], " współdzielonych lub systemowych"],
+        "other": [["count"], " współdzielonego lub systemowego"]
+      }
+    ]
+  ],
+  "06b3e320ae94368c": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "Sprawdzono uruchomione procesy i obciążenie maszyny",
+        "declined": "Odmówiono sprawdzenia uruchomionych procesów i obciążenia maszyny",
+        "failed": "Nie udało się sprawdzić uruchomionych procesów i obciążenia maszyny",
+        "inProgress": "Sprawdzanie uruchomionych procesów i obciążenia maszyny",
+        "other": "Sprawdzanie uruchomionych procesów i obciążenia maszyny",
+        "stopped": "Zatrzymano sprawdzanie uruchomionych procesów i obciążenia maszyny"
+      }
+    ]
+  ],
+  "4cbdc96ddc4ab612": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "Wysłano sygnał do uruchomionego procesu",
+        "declined": "Odmówiono wysłania sygnału do uruchomionego procesu",
+        "failed": "Nie udało się wysłać sygnału do uruchomionego procesu",
+        "inProgress": "Wysyłanie sygnału do uruchomionego procesu",
+        "other": "Wysyłanie sygnału do uruchomionego procesu",
+        "stopped": "Zatrzymano wysyłanie sygnału do uruchomionego procesu"
+      }
+    ]
+  ]
 }

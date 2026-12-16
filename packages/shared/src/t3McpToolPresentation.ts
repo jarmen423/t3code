@@ -430,6 +430,14 @@ const T3_MCP_TOOL_DEFINITIONS = {
     ["Read", "Reading", "Read", "environment preferences"],
     "environment-read",
   ),
+  t3_environment_processes: tool(
+    ["Inspect", "Inspecting", "Inspected", "running processes and machine load"],
+    "environment-read",
+  ),
+  t3_environment_process_signal: tool(
+    ["Signal", "Signaling", "Signaled", "a running process"],
+    "environment-update",
+  ),
   t3_thread_handoff: tool(
     ["Ask", "Asking", "Asked", "to move this thread to another environment"],
     "thread-update",

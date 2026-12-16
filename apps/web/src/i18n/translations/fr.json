@@ -23789,5 +23789,165 @@
   ],
   "1d39176684bf17b3": "Impossible d'insérer les instructions de la compétence. Choisissez un fichier de compétence local complet et lisible.",
   "215ec8bfe5df602c": "Insertion des instructions de la compétence dans ce message en cours.",
-  "3f03e263cdc77407": "Renvoyez quand elles apparaissent dans le brouillon."
+  "3f03e263cdc77407": "Renvoyez quand elles apparaissent dans le brouillon.",
+  "98502c9bcbf5b3ee": "Inspecter les processus actifs et la charge machine",
+  "393376ee5bea4516": "Envoyer un signal à un processus actif",
+  "06a45a336d2926ec": "Ouvrir les processus",
+  "1d535521d5a4fb6b": "Cet environnement n'a pas pu rapporter la télémétrie des processus.",
+  "e99bed3b26ee78e2": "Processus",
+  "cf534017ba64743e": "L'API du presse-papiers est indisponible lors de la copie du PID.",
+  "0ab1a93d0bcada12": "Échec de la copie du PID dans le presse-papiers.",
+  "6784eed20f2a08e6": ["PID ", ["pid"], " copié"],
+  "2d59ed6e5fb1ce7c": ["Copier le PID ", ["pid"]],
+  "9978804167ea8a30": "Copier le PID",
+  "6171442f6227e1bb": [
+    "Inclut ",
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " sous-processus masqué"],
+        "other": [["count"], " sous-processus masqués"]
+      }
+    ]
+  ],
+  "3366714782a6af9b": ["Temps CPU : ", ["time"]],
+  "9ac76875183f69a1": ["Pic : ", ["peak"]],
+  "b2c6884e9fe0c2d6": ["Échec de l'envoi de ", ["signal"]],
+  "276111952a60bef7": ["Le processus ", ["pid"], " n'a pas reçu le signal"],
+  "db58f1e3b5bc236e": [["signal"], " envoyé au PID ", ["pid"]],
+  "0bd84d799e5b3900": ["PID ", ["pid"]],
+  "965c943eed7e2529": "Processus",
+  "26ebf66d1cef18d6": "Inactif",
+  "2543655df54b5176": "Actif",
+  "d42d35c07e113c0e": "Aucun processus actif pour ce fil.",
+  "178e0f62e7514791": "Tout voir",
+  "600b18189e5ab76b": "Signal",
+  "ff1728d6a7065373": "En cours",
+  "946196e49bad6204": "Réglé",
+  "fd3f23d69c14248f": "Reporté",
+  "6e1cf7870eb5af9c": "En pause",
+  "9a06fd459ce858b9": "En direct",
+  "19f49d6dd1bd57a7": "Toutes les machines",
+  "5f02e52a299a42f9": "Barre latérale",
+  "f3fdc8f43236bca4": "RAM",
+  "e1dcd8e2bbacfe12": "Connexion au moniteur de processus",
+  "0f48da7361ffb48e": "Échantillonnage en direct du CPU, de la mémoire et des arbres de processus des environnements connectés.",
+  "970a276989f30f14": "Aucun processus correspondant",
+  "5ad7eb2596201a8d": "Aucun processus en cours détecté",
+  "e57981170800148a": "Effacez le filtre pour afficher tous les fils et processus actifs.",
+  "cb1f5f46766ae028": "Les processus lancés par les fils d'agents et terminaux actifs apparaîtront ici en direct.",
+  "77a8aff429f10e37": "Fournisseurs partagés & système T3",
+  "18cd73a2cf0ead77": "Durée",
+  "5e0c0354a6c8b204": "Propriétaire",
+  "82e3685f54b31d4b": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " terminal"],
+        "other": [["count"], " terminaux"]
+      }
+    ]
+  ],
+  "74946a3ebd0291dc": [
+    [
+      "threadCount",
+      "plural",
+      {
+        "one": [["threadCount"], " fil"],
+        "other": [["threadCount"], " fils"]
+      }
+    ],
+    " · ",
+    [
+      "processCount",
+      "plural",
+      {
+        "one": [["processCount"], " processus"],
+        "other": [["processCount"], " processus"]
+      }
+    ]
+  ],
+  "9459d687cdcb8d3b": ["Ouvrir le fil : ", ["title"]],
+  "d23d2f1ef494146d": ["Réduire les processus de ", ["title"]],
+  "d7904047c7bba48b": ["Développer les processus de ", ["title"]],
+  "0325345a208bc875": "Actifs",
+  "0308bab3285da649": "Reportés",
+  "8e4718c779c60cce": "Réglés",
+  "c4dbb6883ec24931": "Autres fils",
+  "7063ce72c6b4e142": [["machine"], " est hors ligne."],
+  "a1063881b97a9160": ["L'accès aux diagnostics n'est pas activé pour ", ["machine"], "."],
+  "e24b17db544db34d": [["machine"], " : ", ["message"]],
+  "77da7efd863ebea0": ["Le moniteur de processus sur ", ["machine"], " démarre."],
+  "f23a6f45b72a904e": [
+    "Le moniteur de processus sur ",
+    ["machine"],
+    " est indisponible : ",
+    ["detail"]
+  ],
+  "76463eaad0206a20": ["Le moniteur de processus sur ", ["machine"], " est indisponible."],
+  "77b412babfa42110": "Toutes les machines",
+  "d0311f72987298d4": "Filtrer fil, processus, PID...",
+  "0daaa1a23a40a80a": "Filtrer les processus",
+  "d0ac2ff90b2a5867": "Filtrer par machine",
+  "b63425e5e11f44c4": "Trier les processus",
+  "3119b15a6c974888": "Reprendre les mises à jour en direct",
+  "4b963c947bc1e224": "Mettre en pause les mises à jour en direct",
+  "d63308a8ed33e6e5": "Ouvrir les paramètres de diagnostic",
+  "d511507ba91287aa": "Diagnostics & historique",
+  "40abe777b4ef459c": "CPU total",
+  "b17d79151c7dc220": ["Agents : ", ["percent"], "%"],
+  "dc765c8fbc0488a5": "Mémoire totale",
+  "2fa792f7490fbb1b": ["Agents : ", ["memory"]],
+  "f71c5023537610ad": "Fils actifs",
+  "345791e996dd194b": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " processus de fil"],
+        "other": [["count"], " processus de fil"]
+      }
+    ]
+  ],
+  "14e04a63f137af06": "Tous les processus",
+  "078cf3d0036e4af0": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " partagé ou système"],
+        "other": [["count"], " partagés ou système"]
+      }
+    ]
+  ],
+  "06b3e320ae94368c": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "Processus actifs et charge machine inspectés",
+        "declined": "Inspection des processus et de la charge machine refusée",
+        "failed": "Échec de l'inspection des processus et de la charge machine",
+        "inProgress": "Inspection des processus actifs et de la charge machine",
+        "other": "Inspection des processus actifs et de la charge machine",
+        "stopped": "Inspection des processus et de la charge machine arrêtée"
+      }
+    ]
+  ],
+  "4cbdc96ddc4ab612": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "Signal envoyé à un processus actif",
+        "declined": "Envoi d'un signal à un processus actif refusé",
+        "failed": "Échec de l'envoi d'un signal à un processus actif",
+        "inProgress": "Envoi d'un signal à un processus actif",
+        "other": "Envoi d'un signal à un processus actif",
+        "stopped": "Envoi d'un signal à un processus actif arrêté"
+      }
+    ]
+  ]
 }

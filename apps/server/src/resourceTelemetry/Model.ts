@@ -8,14 +8,16 @@ import type {
   ResourceTelemetryAggregate,
   ResourceTelemetryProcess,
   ResourceTelemetryProcessCategory,
+  ResourceTelemetryProcessOwnerKind,
 } from "@t3tools/contracts";
-import { ThreadId } from "@t3tools/contracts";
+import { ThreadId, TrimmedNonEmptyString } from "@t3tools/contracts";
 import type { AgentProcess } from "@t3tools/shared/AgentScope";
 import * as DateTime from "effect/DateTime";
 import * as Option from "effect/Option";
 
 export const MAX_DELTA_INTERVAL_MS = 30_000;
 const ELECTRON_IDENTITY_TOLERANCE_MS = 2_000;
+const AGENT_REGISTRATION_TOLERANCE_MS = 5_000;
 const SCRIPT_RUNTIME = /^(?:node|bun|deno)(?:\.exe)?$/;
 const PROVIDER_GROUPS = [
   [/codex/, "codex"],
@@ -41,9 +43,10 @@ export function macAgentUsage(
   const agentRoots: ResourceMonitorProcessTableEntry[] = [];
   for (const process of processes) {
     const root = roots.get(process.pid);
-    // A reused PID may now be a tool of another live agent.
+    // A reused PID may now be a tool of another live agent; terminals stay outside agent memory totals.
     if (
       root &&
+      root.kind !== "terminal" &&
       process.startTimeMicros !== undefined &&
       Math.floor(process.startTimeMicros / 1000) <= root.registeredAt
     ) {
@@ -105,6 +108,13 @@ export interface ProcessDelta {
   readonly ioWriteBytes: number;
 }
 
+export interface ProcessOwnershipHint {
+  readonly threadId?: string | undefined;
+  readonly ownerKind: ResourceTelemetryProcessOwnerKind;
+  readonly ownerLabel: string;
+  readonly isRoot?: boolean | undefined;
+}
+
 export interface MergeProcessesInput {
   readonly serverPid: number;
   readonly sidecarPid: Option.Option<number>;
@@ -113,6 +123,8 @@ export interface MergeProcessesInput {
   readonly desktopSnapshot: Option.Option<DesktopHostTelemetrySnapshot>;
   readonly electronRootPids?: ReadonlySet<number>;
   readonly electronRootStartTimes?: ReadonlyMap<number, number>;
+  readonly agentProcesses?: ReadonlyMap<number, AgentProcess>;
+  readonly processOwnershipByPid?: ReadonlyMap<number, ProcessOwnershipHint>;
   readonly previous: ReadonlyMap<string, ProcessState>;
   readonly counters: TelemetryCounters;
   readonly updatePrevious: boolean;
@@ -536,6 +548,88 @@ export function mergeProcesses(input: MergeProcessesInput): MergeProcessesResult
     childrenByParent.set(process.ppid, children);
   }
 
+  const directOwnership = new Map<number, ProcessOwnershipHint>();
+  if (input.agentProcesses !== undefined && input.agentProcesses.size > 0) {
+    for (const process of processes) {
+      const root = input.agentProcesses.get(process.pid);
+      if (root === undefined) continue;
+      if (process.startTimeMs > root.registeredAt + AGENT_REGISTRATION_TOLERANCE_MS) continue;
+      directOwnership.set(process.pid, {
+        ...(root.threadId === undefined ? {} : { threadId: root.threadId }),
+        ownerKind:
+          root.kind === "terminal"
+            ? "terminal"
+            : root.threadId !== undefined
+              ? "agent"
+              : "shared-provider",
+        ownerLabel: root.agent,
+        isRoot: true,
+      });
+    }
+  }
+  if (input.processOwnershipByPid !== undefined && input.processOwnershipByPid.size > 0) {
+    for (const [pid, hint] of input.processOwnershipByPid) {
+      const existing = directOwnership.get(pid);
+      if (existing === undefined) {
+        directOwnership.set(pid, hint);
+      } else if (existing.threadId === undefined && hint.threadId !== undefined) {
+        directOwnership.set(pid, {
+          ...existing,
+          threadId: hint.threadId,
+          ownerKind: hint.ownerKind,
+          ownerLabel: hint.ownerLabel || existing.ownerLabel,
+        });
+      }
+    }
+  }
+
+  const ownershipMemo = new Map<number, ProcessOwnershipHint | undefined>();
+  const resolveOwnership = (pid: number): ProcessOwnershipHint | undefined => {
+    if (ownershipMemo.has(pid)) return ownershipMemo.get(pid);
+    const trail: number[] = [];
+    let currentPid = pid;
+    let resolved: ProcessOwnershipHint | undefined;
+    while (currentPid > 0) {
+      if (ownershipMemo.has(currentPid)) {
+        resolved = ownershipMemo.get(currentPid);
+        break;
+      }
+      if (currentPid === input.serverPid) {
+        resolved = undefined;
+        break;
+      }
+      const direct = directOwnership.get(currentPid);
+      if (direct !== undefined) {
+        resolved = direct;
+        break;
+      }
+      if (trail.includes(currentPid)) {
+        resolved = undefined;
+        break;
+      }
+      trail.push(currentPid);
+      const current = processesByPid.get(currentPid);
+      if (current === undefined || current.ppid <= 0 || current.ppid === current.pid) {
+        resolved = undefined;
+        break;
+      }
+      currentPid = current.ppid;
+    }
+    for (const walkedPid of trail) {
+      ownershipMemo.set(walkedPid, resolved);
+    }
+    return resolved;
+  };
+
+  const electronDescendantMemo = new Map<number, boolean>();
+  const checkElectronDescendant = (pid: number): boolean => {
+    const cached = electronDescendantMemo.get(pid);
+    if (cached !== undefined) return cached;
+    const result = isElectronDescendant(pid, processesByPid, electronPids, input.serverPid);
+    electronDescendantMemo.set(pid, result);
+    return result;
+  };
+
   const nextPrevious = new Map<string, ProcessState>();
   const processDeltas: ProcessDelta[] = [];
   const normalized = processes.map((process): ResourceTelemetryProcess => {
@@ -567,6 +661,15 @@ export function mergeProcesses(input: MergeProcessesInput): MergeProcessesResult
         })
       : 0;
     const electronMetric = matchElectronMetric(process, metricsByPid);
+    const directRoot = directOwnership.get(process.pid);
+    const electronDescendant = checkElectronDescendant(process.pid);
+    const isSystemOrElectron =
+      process.pid === input.serverPid ||
+      Option.contains(input.sidecarPid, process.pid) ||
+      explicitElectronRootPids.has(process.pid) ||
+      electronMetric !== undefined ||
+      electronDescendant;
+    const ownership = isSystemOrElectron ? undefined : resolveOwnership(process.pid);
     const category: ResourceTelemetryProcessCategory =
       process.pid === input.serverPid
         ? "server"
@@ -576,9 +679,15 @@ export function mergeProcesses(input: MergeProcessesInput): MergeProcessesResult
             ? "electron-main"
             : electronMetric
               ? electronCategory(electronMetric)
-              : isElectronDescendant(process.pid, processesByPid, electronPids, input.serverPid)
+              : electronDescendant
                 ? inferredElectronCategory(process)
-                : "server-child";
+                : directRoot?.isRoot === true
+                  ? directRoot.ownerKind === "terminal"
+                    ? "terminal-root"
+                    : "provider-root"
+                  : "server-child";
+    const ownerLabelTrimmed = ownership?.ownerLabel.trim();
+    const threadIdTrimmed = ownership?.threadId?.trim();
     const firstSeenAt = previous?.process.firstSeenAt ?? DateTime.makeUnsafe(sampledAtMs);
     const preservePreviousRates = !input.updatePrevious && previous !== undefined;
     const cpuPercent = preservePreviousRates
@@ -603,6 +712,9 @@ export function mergeProcesses(input: MergeProcessesInput): MergeProcessesResult
         : process.name,
       status: process.status,
       category,
+      ...(threadIdTrimmed ? { threadId: ThreadId.make(threadIdTrimmed) } : {}),
+      ...(ownership ? { ownerKind: ownership.ownerKind } : {}),
+      ...(ownerLabelTrimmed ? { ownerLabel: TrimmedNonEmptyString.make(ownerLabelTrimmed) } : {}),
       ...(electronMetric ? { electronType: electronMetric.type } : {}),
       ...(electronMetric?.serviceName ? { electronServiceName: electronMetric.serviceName } : {}),
       cpuPercent: finiteNonNegative(cpuPercent),

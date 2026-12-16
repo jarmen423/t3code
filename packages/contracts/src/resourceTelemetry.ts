@@ -574,6 +574,13 @@ export const DesktopTelemetryControlMessage = Schema.Union([
 ]);
 export type DesktopTelemetryControlMessage = typeof DesktopTelemetryControlMessage.Type;
 
+export const ResourceTelemetryProcessOwnerKind = Schema.Literals([
+  "agent",
+  "terminal",
+  "shared-provider",
+]);
+export type ResourceTelemetryProcessOwnerKind = typeof ResourceTelemetryProcessOwnerKind.Type;
+
 export const ResourceTelemetryProcess = Schema.Struct({
   identity: ResourceTelemetryProcessIdentity,
   ppid: NonNegativeInt,
@@ -583,6 +590,12 @@ export const ResourceTelemetryProcess = Schema.Struct({
   command: Schema.String,
   status: Schema.String,
   category: ResourceTelemetryProcessCategory,
+  /** Owning thread when this process (or its scope/ancestor) belongs to a specific thread. */
+  threadId: Schema.optionalKey(ThreadId),
+  /** What owns this process subtree (`agent`, `terminal`, or `shared-provider`). */
+  ownerKind: Schema.optionalKey(ResourceTelemetryProcessOwnerKind),
+  /** Provider or owner label (for example `claude`, `codex`, `acp`, or `terminal`). */
+  ownerLabel: Schema.optionalKey(TrimmedNonEmptyString),
   electronType: Schema.optionalKey(DesktopElectronProcessType),
   electronServiceName: Schema.optionalKey(Schema.String),
   cpuPercent: Schema.Number,

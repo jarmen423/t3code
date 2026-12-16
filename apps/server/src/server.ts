@@ -342,6 +342,7 @@ const layerExternalLauncher = ExternalLauncher.layer.pipe(
 const layerResourceTelemetry = ResourceTelemetry.layer.pipe(
   Layer.provideMerge(layerNativeTelemetry),
   Layer.provideMerge(layerDesktopTelemetryReceiver),
+  Layer.provide(ProcessRunner.layer),
 );
 
 const layerHostPowerMonitor = HostPowerMonitor.layer.pipe(

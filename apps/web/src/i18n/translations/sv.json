@@ -23518,5 +23518,160 @@
   ],
   "1d39176684bf17b3": "Det gick inte att infoga färdighetens instruktioner. Välj en fullständig, läsbar lokal färdighetsfil.",
   "215ec8bfe5df602c": "Infogar fortfarande färdighetens instruktioner i det här meddelandet.",
-  "3f03e263cdc77407": "Skicka igen när de visas i utkastet."
+  "3f03e263cdc77407": "Skicka igen när de visas i utkastet.",
+  "98502c9bcbf5b3ee": "Inspektera körande processer och maskinbelastning",
+  "393376ee5bea4516": "Skicka signal till en körande process",
+  "06a45a336d2926ec": "Öppna processer",
+  "1d535521d5a4fb6b": "Den här miljön kunde inte rapportera processtelemetri.",
+  "e99bed3b26ee78e2": "Processer",
+  "cf534017ba64743e": "Urklipps-API:et är inte tillgängligt vid kopiering av PID.",
+  "0ab1a93d0bcada12": "Kunde inte kopiera PID till urklipp.",
+  "6784eed20f2a08e6": ["Kopierade PID ", ["pid"]],
+  "2d59ed6e5fb1ce7c": ["Kopiera PID ", ["pid"]],
+  "9978804167ea8a30": "Kopiera PID",
+  "6171442f6227e1bb": [
+    "Inkluderar ",
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " dold underprocess"],
+        "other": [["count"], " dolda underprocesser"]
+      }
+    ]
+  ],
+  "3366714782a6af9b": ["CPU-tid: ", ["time"]],
+  "9ac76875183f69a1": ["Topp: ", ["peak"]],
+  "b2c6884e9fe0c2d6": ["Kunde inte skicka ", ["signal"]],
+  "276111952a60bef7": ["Process ", ["pid"], " fick ingen signal"],
+  "db58f1e3b5bc236e": ["Skickade ", ["signal"], " till PID ", ["pid"]],
+  "0bd84d799e5b3900": ["PID ", ["pid"]],
+  "965c943eed7e2529": "Processer",
+  "26ebf66d1cef18d6": "Inaktiv",
+  "2543655df54b5176": "Aktiv",
+  "d42d35c07e113c0e": "Inga aktiva processer för den här tråden.",
+  "178e0f62e7514791": "Visa alla",
+  "600b18189e5ab76b": "Signal",
+  "ff1728d6a7065373": "Arbetar",
+  "946196e49bad6204": "Avslutade",
+  "fd3f23d69c14248f": "Snoozade",
+  "6e1cf7870eb5af9c": "Pausad",
+  "9a06fd459ce858b9": "Live",
+  "19f49d6dd1bd57a7": "Alla maskiner",
+  "5f02e52a299a42f9": "Sidofält",
+  "f3fdc8f43236bca4": "RAM",
+  "e1dcd8e2bbacfe12": "Ansluter till processövervakaren",
+  "0f48da7361ffb48e": "Samplar CPU, minne och processträd i realtid från anslutna miljöer.",
+  "970a276989f30f14": "Inga matchande processer",
+  "5ad7eb2596201a8d": "Inga körande processer hittades",
+  "e57981170800148a": "Rensa filtret för att visa alla aktiva trådar och processer.",
+  "cb1f5f46766ae028": "Processer som startas av aktiva agenttrådar och terminaler visas här i realtid.",
+  "77a8aff429f10e37": "Delade leverantörer & T3-system",
+  "18cd73a2cf0ead77": "Drifttid",
+  "5e0c0354a6c8b204": "Ägare",
+  "82e3685f54b31d4b": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " terminal"],
+        "other": [["count"], " terminaler"]
+      }
+    ]
+  ],
+  "74946a3ebd0291dc": [
+    [
+      "threadCount",
+      "plural",
+      {
+        "one": [["threadCount"], " tråd"],
+        "other": [["threadCount"], " trådar"]
+      }
+    ],
+    " · ",
+    [
+      "processCount",
+      "plural",
+      {
+        "one": [["processCount"], " process"],
+        "other": [["processCount"], " processer"]
+      }
+    ]
+  ],
+  "9459d687cdcb8d3b": ["Öppna tråd: ", ["title"]],
+  "d23d2f1ef494146d": ["Fäll ihop processer för ", ["title"]],
+  "d7904047c7bba48b": ["Fäll ut processer för ", ["title"]],
+  "0325345a208bc875": "Aktiva",
+  "0308bab3285da649": "Snoozade",
+  "8e4718c779c60cce": "Avslutade",
+  "c4dbb6883ec24931": "Övriga trådar",
+  "7063ce72c6b4e142": [["machine"], " är offline."],
+  "a1063881b97a9160": ["Diagnostikåtkomst är inte aktiverad för ", ["machine"], "."],
+  "e24b17db544db34d": [["machine"], ": ", ["message"]],
+  "77da7efd863ebea0": ["Processövervakaren på ", ["machine"], " startar."],
+  "f23a6f45b72a904e": ["Processövervakaren på ", ["machine"], " är inte tillgänglig: ", ["detail"]],
+  "76463eaad0206a20": ["Processövervakaren på ", ["machine"], " är inte tillgänglig."],
+  "77b412babfa42110": "Alla maskiner",
+  "d0311f72987298d4": "Filtrera tråd, process, PID...",
+  "0daaa1a23a40a80a": "Filtrera processer",
+  "d0ac2ff90b2a5867": "Filtrera efter maskin",
+  "b63425e5e11f44c4": "Sortera processer",
+  "3119b15a6c974888": "Återuppta liveuppdateringar",
+  "4b963c947bc1e224": "Pausa liveuppdateringar",
+  "d63308a8ed33e6e5": "Öppna diagnostikinställningar",
+  "d511507ba91287aa": "Diagnostik & historik",
+  "40abe777b4ef459c": "Total CPU",
+  "b17d79151c7dc220": ["Agenter: ", ["percent"], "%"],
+  "dc765c8fbc0488a5": "Totalt minne",
+  "2fa792f7490fbb1b": ["Agenter: ", ["memory"]],
+  "f71c5023537610ad": "Aktiva trådar",
+  "345791e996dd194b": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " trådprocess"],
+        "other": [["count"], " trådprocesser"]
+      }
+    ]
+  ],
+  "14e04a63f137af06": "Alla processer",
+  "078cf3d0036e4af0": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " delad eller system"],
+        "other": [["count"], " delade eller system"]
+      }
+    ]
+  ],
+  "06b3e320ae94368c": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "Inspekterade körande processer och maskinbelastning",
+        "declined": "Nekade att inspektera körande processer och maskinbelastning",
+        "failed": "Kunde inte inspektera körande processer och maskinbelastning",
+        "inProgress": "Inspekterar körande processer och maskinbelastning",
+        "other": "Inspekterar körande processer och maskinbelastning",
+        "stopped": "Avbröt inspektion av körande processer och maskinbelastning"
+      }
+    ]
+  ],
+  "4cbdc96ddc4ab612": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "Skickade signal till en körande process",
+        "declined": "Nekade att skicka signal till en körande process",
+        "failed": "Kunde inte skicka signal till en körande process",
+        "inProgress": "Skickar signal till en körande process",
+        "other": "Skickar signal till en körande process",
+        "stopped": "Avbröt signal till en körande process"
+      }
+    ]
+  ]
 }

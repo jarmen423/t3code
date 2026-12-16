@@ -14256,5 +14256,35 @@
     "”."
   ],
   "1d39176684bf17b3": "Det gick inte att infoga färdighetens instruktioner. Välj en fullständig, läsbar lokal färdighetsfil.",
-  "184a922d82984a2b": "Färdighetens instruktioner skulle göra meddelandet för långt att skicka. Korta ner utkastet eller välj en kortare färdighet."
+  "184a922d82984a2b": "Färdighetens instruktioner skulle göra meddelandet för långt att skicka. Korta ner utkastet eller välj en kortare färdighet.",
+  "98502c9bcbf5b3ee": "Inspektera körande processer och maskinbelastning",
+  "393376ee5bea4516": "Skicka signal till en körande process",
+  "06b3e320ae94368c": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "Inspekterade körande processer och maskinbelastning",
+        "declined": "Nekade att inspektera körande processer och maskinbelastning",
+        "failed": "Kunde inte inspektera körande processer och maskinbelastning",
+        "inProgress": "Inspekterar körande processer och maskinbelastning",
+        "other": "Inspekterar körande processer och maskinbelastning",
+        "stopped": "Avbröt inspektion av körande processer och maskinbelastning"
+      }
+    ]
+  ],
+  "4cbdc96ddc4ab612": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "Skickade signal till en körande process",
+        "declined": "Nekade att skicka signal till en körande process",
+        "failed": "Kunde inte skicka signal till en körande process",
+        "inProgress": "Skickar signal till en körande process",
+        "other": "Skickar signal till en körande process",
+        "stopped": "Avbröt signal till en körande process"
+      }
+    ]
+  ]
 }

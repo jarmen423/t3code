@@ -1,6 +1,8 @@
+import { scopeThreadRef } from "@t3tools/client-runtime/environment";
 import { thrownErrorMessage } from "@t3tools/client-runtime/errors";
 import { ProcessSignalActions } from "./ProcessSignalActions";
 import { AuthEnvironmentMaintainScope } from "@t3tools/contracts";
+import { Link } from "@tanstack/react-router";
 import { RefreshIcon } from "~/components/ui/refresh-icon";
 import {
   ActivityIcon,
@@ -27,6 +29,7 @@ import type {
   ResourceTelemetrySourceHealth,
   ResourceTelemetrySourceStatus,
   ServerProcessSignal,
+  ThreadId,
 } from "@t3tools/contracts";
 import * as DateTime from "effect/DateTime";
 import * as Option from "effect/Option";
@@ -46,9 +49,11 @@ import {
 import { cn } from "../../lib/utils";
 import { formatBytes } from "../../lib/formatBytes";
 import { ensureLocalApi } from "../../localApi";
+import { useQuietThreadShell } from "../../state/entities";
 import { serverEnvironment } from "../../state/server";
 import { readEnvironmentScope, useEnvironmentScope } from "../../state/session";
 import { useAtomCommand } from "../../state/use-atom-command";
+import { buildThreadRouteParams } from "../../threadRoutes";
 import { useRelativeTimeState } from "../../hooks/useRelativeTimeState";
 import { Button } from "../ui/button";
 import { ScrollArea } from "../ui/scroll-area";
@@ -475,11 +480,40 @@ function ResourceHistoryChart({
   );
 }
 
+function ProcessThreadChip({
+  environmentId,
+  threadId,
+}: {
+  readonly environmentId: EnvironmentId;
+  readonly threadId: ThreadId;
+}) {
+  const gt = useGT();
+  const threadRef = scopeThreadRef(environmentId, threadId);
+  const thread = useQuietThreadShell(threadRef);
+  const title = thread?.title?.trim() || threadId.slice(0, 8);
+  return (
+    <SharedTooltipTrigger
+      render={
+        <Link
+          to="/$environmentId/$threadId"
+          params={buildThreadRouteParams(threadRef)}
+          className="max-w-28 shrink-0 truncate rounded bg-muted/60 px-1.5 py-0.5 text-3xs font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+        >
+          {title}
+        </Link>
+      }
+      label={gt`Open thread: ${{ title }}`}
+    />
+  );
+}
+
 function ProcessTreeName({
+  environmentId,
   process,
   collapsed,
   onToggle,
 }: {
+  environmentId: EnvironmentId | null;
   process: ResourceTelemetryProcess;
   collapsed: boolean;
   onToggle: (process: ResourceTelemetryProcess) => void;
@@ -509,11 +543,16 @@ function ProcessTreeName({
         <span className="size-5" aria-hidden />
       )}
       <span className={cn("size-1.5 rounded-full", categoryDotClass(process.category))} />
-      <SharedTooltipTrigger
-        render={<span className="min-w-0 truncate font-medium text-foreground">{name}</span>}
-        label={process.command || process.name}
-        variant="code"
-      />
+      <div className="flex min-w-0 items-center gap-1.5">
+        <SharedTooltipTrigger
+          render={<span className="min-w-0 truncate font-medium text-foreground">{name}</span>}
+          label={process.command || process.name}
+          variant="code"
+        />
+        {environmentId !== null && process.threadId !== undefined ? (
+          <ProcessThreadChip environmentId={environmentId} threadId={process.threadId} />
+        ) : null}
+      </div>
     </div>
   );
 }
@@ -550,11 +589,13 @@ function ProcessActions({
 }
 
 function ProcessTable({
+  environmentId,
   processes,
   canMaintainEnvironment,
   signalingKeys,
   onSignal,
 }: {
+  environmentId: EnvironmentId | null;
   processes: ReadonlyArray<ResourceTelemetryProcess>;
   canMaintainEnvironment: boolean;
   signalingKeys: ReadonlySet<string>;
@@ -647,6 +688,7 @@ function ProcessTable({
               <tr key={processIdentityKey(process)} className="hover:bg-muted/20">
                 <td className="px-4 py-2 sm:pl-5">
                   <ProcessTreeName
+                    environmentId={environmentId}
                     process={process}
                     collapsed={collapsed.has(processIdentityKey(process))}
                     onToggle={toggle}
@@ -1400,6 +1442,7 @@ function ResourceTelemetryDiagnosticsBody({
       >
         <div className="overflow-hidden rounded-[inherit]">
           <ProcessTable
+            environmentId={environmentId}
             processes={snapshot?.processes ?? []}
             canMaintainEnvironment={canMaintainEnvironment}
             signalingKeys={signalingKeys}

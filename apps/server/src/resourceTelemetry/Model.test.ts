@@ -11,11 +11,13 @@ import * as DateTime from "effect/DateTime";
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
 
+import type { AgentProcess } from "@t3tools/shared/AgentScope";
 import {
   emptyTelemetryCounters,
   macAgentUsage,
   mergeProcesses,
   type MergeProcessesResult,
+  type ProcessOwnershipHint,
 } from "./Model.ts";
 
 const SERVER_PID = 100;
@@ -107,6 +109,8 @@ function merge(input: {
   readonly desktop?: DesktopHostTelemetrySnapshot;
   readonly previous?: MergeProcessesResult;
   readonly sidecarPid?: number;
+  readonly agentProcesses?: ReadonlyMap<number, AgentProcess>;
+  readonly processOwnershipByPid?: ReadonlyMap<number, ProcessOwnershipHint>;
 }): MergeProcessesResult {
   return mergeProcesses({
     serverPid: SERVER_PID,
@@ -114,6 +118,10 @@ function merge(input: {
     fallbackSampledAtMs: input.native.sampledAtUnixMs,
     nativeSnapshot: Option.some(input.native),
     desktopSnapshot: Option.fromUndefinedOr(input.desktop),
+    ...(input.agentProcesses === undefined ? {} : { agentProcesses: input.agentProcesses }),
+    ...(input.processOwnershipByPid === undefined
+      ? {}
+      : { processOwnershipByPid: input.processOwnershipByPid }),
     previous: input.previous?.previous ?? new Map(),
     counters: input.previous?.counters ?? emptyTelemetryCounters(),
     updatePrevious: true,
@@ -346,5 +354,99 @@ describe("resource telemetry process model", () => {
     expect(second.groups.backend.cpuTimeMs).toBe(250);
     expect(second.groups.backend.ioReadBytes).toBe(2_000);
     expect(second.groups.backend.ioWriteBytes).toBe(3_000);
+  });
+
+  it("attributes agent roots, terminal roots, shared-provider children, and ignores reused PIDs", () => {
+    const agentProcesses = new Map<number, AgentProcess>([
+      [200, { agent: "claude", threadId: "thread-claude", registeredAt: 2_500 }],
+      [300, { agent: "terminal", threadId: "thread-term", kind: "terminal", registeredAt: 3_500 }],
+      [400, { agent: "codex", registeredAt: 4_500 }],
+      [500, { agent: "pi", threadId: "thread-stale", registeredAt: 5_000 }],
+    ]);
+    const processOwnershipByPid = new Map<number, ProcessOwnershipHint>([
+      [401, { threadId: "thread-codex-cmd", ownerKind: "agent", ownerLabel: "codex" }],
+    ]);
+    const result = merge({
+      agentProcesses,
+      processOwnershipByPid,
+      native: nativeSnapshot(BASE_TIME_MS, [
+        processSample({ pid: SERVER_PID, ppid: 1, startTimeMs: 1_000 }),
+        processSample({ pid: 200, ppid: SERVER_PID, startTimeMs: 2_000, name: "claude" }),
+        processSample({ pid: 201, ppid: 200, startTimeMs: 2_100, name: "vitest" }),
+        processSample({ pid: 300, ppid: SERVER_PID, startTimeMs: 3_000, name: "zsh" }),
+        processSample({ pid: 301, ppid: 300, startTimeMs: 3_100, name: "vite" }),
+        processSample({ pid: 400, ppid: SERVER_PID, startTimeMs: 4_000, name: "codex" }),
+        processSample({ pid: 401, ppid: 400, startTimeMs: 4_100, name: "sh" }),
+        processSample({ pid: 402, ppid: 401, startTimeMs: 4_200, name: "cargo" }),
+        // Reused PID: started well after registration.
+        processSample({ pid: 500, ppid: SERVER_PID, startTimeMs: 20_000, name: "other" }),
+      ]),
+    });
+    const byPid = new Map(result.processes.map((entry) => [entry.identity.pid, entry]));
+
+    expect(byPid.get(200)).toMatchObject({
+      category: "provider-root",
+      threadId: "thread-claude",
+      ownerKind: "agent",
+      ownerLabel: "claude",
+    });
+    expect(byPid.get(201)).toMatchObject({
+      category: "server-child",
+      threadId: "thread-claude",
+      ownerKind: "agent",
+      ownerLabel: "claude",
+    });
+    expect(byPid.get(300)).toMatchObject({
+      category: "terminal-root",
+      threadId: "thread-term",
+      ownerKind: "terminal",
+      ownerLabel: "terminal",
+    });
+    expect(byPid.get(301)).toMatchObject({
+      category: "server-child",
+      threadId: "thread-term",
+      ownerKind: "terminal",
+      ownerLabel: "terminal",
+    });
+    expect(byPid.get(400)).toMatchObject({
+      category: "provider-root",
+      ownerKind: "shared-provider",
+      ownerLabel: "codex",
+    });
+    expect(byPid.get(400)?.threadId).toBeUndefined();
+    expect(byPid.get(401)).toMatchObject({
+      category: "server-child",
+      threadId: "thread-codex-cmd",
+      ownerKind: "agent",
+      ownerLabel: "codex",
+    });
+    expect(byPid.get(402)).toMatchObject({
+      category: "server-child",
+      threadId: "thread-codex-cmd",
+      ownerKind: "agent",
+      ownerLabel: "codex",
+    });
+    expect(byPid.get(500)?.threadId).toBeUndefined();
+    expect(byPid.get(500)?.ownerKind).toBeUndefined();
+
+    // Terminal roots stay out of macAgentUsage low-memory warning totals.
+    expect(
+      macAgentUsage(agentProcesses, [
+        {
+          pid: 200,
+          ppid: SERVER_PID,
+          startTimeMicros: 2_000_000,
+          name: "claude",
+          footprintBytes: 50,
+        },
+        {
+          pid: 300,
+          ppid: SERVER_PID,
+          startTimeMicros: 3_000_000,
+          name: "zsh",
+          footprintBytes: 500,
+        },
+      ]),
+    ).toEqual([{ agent: "claude", threadId: "thread-claude", memoryBytes: 50, cpuCores: null }]);
   });
 });

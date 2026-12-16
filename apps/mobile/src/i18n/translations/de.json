@@ -14440,5 +14440,35 @@
     "“."
   ],
   "1d39176684bf17b3": "Die Skill-Anweisungen konnten nicht eingefügt werden. Wähle eine vollständige, lesbare lokale Skill-Datei.",
-  "184a922d82984a2b": "Diese Skill-Anweisungen würden die Nachricht zu lang zum Senden machen. Kürze den Entwurf oder wähle einen kürzeren Skill."
+  "184a922d82984a2b": "Diese Skill-Anweisungen würden die Nachricht zu lang zum Senden machen. Kürze den Entwurf oder wähle einen kürzeren Skill.",
+  "98502c9bcbf5b3ee": "Laufende Prozesse und Maschinenlast prüfen",
+  "393376ee5bea4516": "Signal an einen laufenden Prozess senden",
+  "06b3e320ae94368c": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "Laufende Prozesse und Maschinenlast geprüft",
+        "declined": "Prüfung von Prozessen und Maschinenlast abgelehnt",
+        "failed": "Prüfung von Prozessen und Maschinenlast fehlgeschlagen",
+        "inProgress": "Laufende Prozesse und Maschinenlast werden geprüft",
+        "other": "Laufende Prozesse und Maschinenlast werden geprüft",
+        "stopped": "Prüfung von Prozessen und Maschinenlast gestoppt"
+      }
+    ]
+  ],
+  "4cbdc96ddc4ab612": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "Signal an laufenden Prozess gesendet",
+        "declined": "Senden eines Signals an einen Prozess abgelehnt",
+        "failed": "Signal an laufenden Prozess fehlgeschlagen",
+        "inProgress": "Signal wird an laufenden Prozess gesendet",
+        "other": "Signal wird an laufenden Prozess gesendet",
+        "stopped": "Senden eines Signals an einen Prozess gestoppt"
+      }
+    ]
+  ]
 }

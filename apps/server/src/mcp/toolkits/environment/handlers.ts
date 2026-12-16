@@ -4,14 +4,20 @@ import {
   type McpServerVariable,
   OrchestratorMcpFailure,
   type ProjectId,
+  type ResourceTelemetryProcess,
   type SecretRef,
   type ServerSettings,
+  type ThreadId,
 } from "@t3tools/contracts";
+import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";
+import * as ProcessDiagnostics from "../../../diagnostics/ProcessDiagnostics.ts";
 import * as Environment from "../../../environment/ServerEnvironment.ts";
 import * as HostResources from "../../../resourceTelemetry/HostResources.ts";
+import * as ResourceTelemetry from "../../../resourceTelemetry/ResourceTelemetry.ts";
 import * as ThreadCommandExecutor from "../../../orchestration-v2/ThreadCommandExecutor.ts";
+import * as ThreadManagementService from "../../../orchestration-v2/ThreadManagementService.ts";
 import * as McpSignIn from "../../../mcpApps/McpSignIn.ts";
 import * as Project from "../../../project/ProjectService.ts";
 import * as SecretRequests from "../../../secrets/SecretRequests.ts";
@@ -264,7 +270,61 @@ const requireProject = Effect.fn("EnvironmentToolkit.requireProject")(function* 
 });
 
 const GB = 1e9;
+const MIB = 1024 * 1024;
+const MAX_PROCESSES_PER_THREAD = 15;
+const MAX_SHARED_SYSTEM_PROCESSES = 20;
 const gigabytes = (bytes: number) => Math.round((bytes / GB) * 10) / 10;
+const megabytes = (bytes: number) => Math.round((bytes / MIB) * 10) / 10;
+const roundCpu = (percent: number) => Math.round(percent * 10) / 10;
+
+function isSignalableForMcp(process: ResourceTelemetryProcess): boolean {
+  // Exclude `provider-root` so an agent cannot accidentally SIGKILL its own CLI mid-turn.
+  return process.category === "server-child" || process.category === "terminal-root";
+}
+
+function isCallerAllowedToSignal(
+  process: ResourceTelemetryProcess,
+  callerThreadId: ThreadId | null,
+  isLinkedCaller: boolean,
+): boolean {
+  if (isLinkedCaller) return false;
+  if (!isSignalableForMcp(process)) return false;
+  if (process.ownerKind === "shared-provider") return false;
+  if (process.threadId === undefined) return false;
+  if (callerThreadId !== null && process.threadId !== callerThreadId) return false;
+  return true;
+}
+
+function toMcpProcessEntry(
+  process: ResourceTelemetryProcess,
+  callerThreadId: ThreadId | null,
+  isLinkedCaller: boolean,
+) {
+  return {
+    pid: process.identity.pid,
+    ppid: process.ppid,
+    startTimeMs: process.identity.startTimeMs,
+    name: process.name || process.command || "unknown",
+    category: process.category,
+    ...(process.ownerKind === undefined ? {} : { ownerKind: process.ownerKind }),
+    ...(process.ownerLabel === undefined ? {} : { ownerLabel: process.ownerLabel }),
+    cpuPercent: roundCpu(process.cpuPercent),
+    memoryMb: megabytes(process.residentBytes),
+    runTimeSec: Math.max(0, Math.floor(process.runTimeMs / 1_000)),
+    signalable: isCallerAllowedToSignal(process, callerThreadId, isLinkedCaller),
+  };
+}
+
+function compareMcpProcessByLoad(
+  left: ResourceTelemetryProcess,
+  right: ResourceTelemetryProcess,
+): number {
+  return (
+    right.cpuPercent - left.cpuPercent ||
+    right.residentBytes - left.residentBytes ||
+    left.identity.pid - right.identity.pid
+  );
+}
 
 const machine = Effect.gen(function* () {
   const hostResources = yield* HostResources.HostResources;
@@ -315,6 +375,184 @@ export const layer = McpToolAccess.toLayer(EnvironmentToolkit, {
         machine: yield* machine,
       };
     }),
+  ),
+  t3_environment_processes: McpToolAccess.reads(({ threadId, includeSystem }) =>
+    Effect.gen(function* () {
+      const { descriptor, scope } = yield* access;
+      const telemetry = yield* ResourceTelemetry.ResourceTelemetry;
+      const threadsService = yield* ThreadManagementService.ThreadManagementService;
+      const [machineSnapshot, telemetrySnapshot] = yield* Effect.all(
+        [machine, telemetry.refresh.pipe(Effect.catch(() => telemetry.latest))],
+        { concurrency: "unbounded" },
+      );
+
+      const byThread = new Map<ThreadId, Array<ResourceTelemetryProcess>>();
+      const sharedAndSystemProcesses: Array<ResourceTelemetryProcess> = [];
+      let hasSharedProvider = false;
+      for (const proc of telemetrySnapshot.processes) {
+        if (proc.ownerKind === "shared-provider") hasSharedProvider = true;
+        if (proc.threadId !== undefined) {
+          if (threadId !== undefined && proc.threadId !== threadId) continue;
+          const list = byThread.get(proc.threadId) ?? [];
+          list.push(proc);
+          byThread.set(proc.threadId, list);
+        } else if (threadId === undefined) {
+          sharedAndSystemProcesses.push(proc);
+        }
+      }
+
+      const callerThreadId = scope.thread?.threadId ?? null;
+      const isLinkedCaller = scope.client?.linked === true;
+      const threadGroups = yield* Effect.forEach(
+        [...byThread.entries()],
+        ([id, procs]) =>
+          threadsService.getThreadShell(id).pipe(
+            Effect.orElseSucceed(() => null),
+            Effect.map((shell) => {
+              const cpuPercent = roundCpu(procs.reduce((sum, item) => sum + item.cpuPercent, 0));
+              const memoryMb = megabytes(procs.reduce((sum, item) => sum + item.residentBytes, 0));
+              const sorted = procs.toSorted(compareMcpProcessByLoad);
+              const capped = sorted.slice(0, MAX_PROCESSES_PER_THREAD);
+              return {
+                threadId: id,
+                title: shell?.title ?? null,
+                projectId: shell?.projectId ?? null,
+                isCaller: callerThreadId === id,
+                processCount: procs.length,
+                omittedCount: Math.max(0, sorted.length - capped.length),
+                cpuPercent,
+                memoryMb,
+                processes: capped.map((item) =>
+                  toMcpProcessEntry(item, callerThreadId, isLinkedCaller),
+                ),
+              };
+            }),
+          ),
+        { concurrency: 8 },
+      );
+      threadGroups.sort(
+        (left, right) =>
+          right.cpuPercent - left.cpuPercent ||
+          right.memoryMb - left.memoryMb ||
+          left.threadId.localeCompare(right.threadId),
+      );
+
+      const sharedCpu = roundCpu(
+        sharedAndSystemProcesses.reduce((sum, item) => sum + item.cpuPercent, 0),
+      );
+      const sharedMem = megabytes(
+        sharedAndSystemProcesses.reduce((sum, item) => sum + item.residentBytes, 0),
+      );
+      const filteredShared = (
+        includeSystem === true
+          ? sharedAndSystemProcesses
+          : sharedAndSystemProcesses.filter((item) => item.ownerKind === "shared-provider")
+      ).toSorted(compareMcpProcessByLoad);
+      const cappedShared = filteredShared.slice(0, MAX_SHARED_SYSTEM_PROCESSES);
+
+      const totalProcessCount =
+        threadGroups.reduce((sum, group) => sum + group.processCount, 0) +
+        sharedAndSystemProcesses.length;
+      const totalCpu = roundCpu(
+        threadGroups.reduce((sum, group) => sum + group.cpuPercent, 0) + sharedCpu,
+      );
+      const totalMem =
+        Math.round(
+          (threadGroups.reduce((sum, group) => sum + group.memoryMb, 0) + sharedMem) * 10,
+        ) / 10;
+
+      const attributionNote =
+        descriptor.platform.os === "windows" && hasSharedProvider
+          ? "On Windows, commands spawned by shared provider backends (Codex, Cursor, OpenCode) cannot be attributed to individual threads and appear under sharedAndSystem."
+          : undefined;
+
+      return {
+        environmentId: descriptor.environmentId,
+        label: descriptor.label,
+        callerThreadId,
+        sampledAt: DateTime.formatIso(telemetrySnapshot.readAt),
+        monitorStatus: telemetrySnapshot.health.native.status,
+        ...(attributionNote === undefined ? {} : { attributionNote }),
+        machine: machineSnapshot,
+        totals: {
+          threadCount: threadGroups.length,
+          processCount: totalProcessCount,
+          cpuPercent: totalCpu,
+          memoryMb: totalMem,
+        },
+        threads: threadGroups,
+        sharedAndSystem: {
+          processCount: sharedAndSystemProcesses.length,
+          omittedCount: Math.max(0, filteredShared.length - cappedShared.length),
+          cpuPercent: sharedCpu,
+          memoryMb: sharedMem,
+          processes: cappedShared.map((item) =>
+            toMcpProcessEntry(item, callerThreadId, isLinkedCaller),
+          ),
+        },
+      };
+    }),
+  ),
+  t3_environment_process_signal: McpToolAccess.writesEnvironment(
+    (input, check) =>
+      Effect.gen(function* () {
+        yield* check;
+        const { scope } = yield* access;
+        const telemetry = yield* ResourceTelemetry.ResourceTelemetry;
+        const snapshot = yield* telemetry.refresh.pipe(Effect.catch(() => telemetry.latest));
+        const target = snapshot.processes.find(
+          (proc) =>
+            proc.identity.pid === input.pid && proc.identity.startTimeMs === input.startTimeMs,
+        );
+        if (target === undefined) {
+          return yield* new OrchestratorMcpFailure({
+            code: "invalid_request",
+            message: `Process ${input.pid} (startTimeMs=${input.startTimeMs}) is not currently running or was replaced by another process.`,
+          });
+        }
+        if (target.ownerKind === "shared-provider") {
+          return yield* new OrchestratorMcpFailure({
+            code: "capability_denied",
+            message: `Refusing to signal shared provider process ${input.pid} (${target.ownerLabel ?? target.name}) because it serves multiple threads.`,
+          });
+        }
+        if (target.threadId === undefined) {
+          return yield* new OrchestratorMcpFailure({
+            code: "capability_denied",
+            message: `Refusing to signal process ${input.pid} (${target.name}) because it is not attributed to an agent thread.`,
+          });
+        }
+        const callerThreadId = scope.thread?.threadId ?? null;
+        if (callerThreadId !== null && target.threadId !== callerThreadId) {
+          return yield* new OrchestratorMcpFailure({
+            code: "capability_denied",
+            message: `Refusing to signal process ${input.pid}: it belongs to another thread, not the calling thread.`,
+          });
+        }
+        if (!isSignalableForMcp(target)) {
+          return yield* new OrchestratorMcpFailure({
+            code: "capability_denied",
+            message: `Refusing to signal process ${input.pid} (${target.category}).`,
+          });
+        }
+        const diagnostics = yield* ProcessDiagnostics.ProcessDiagnostics;
+        const result = yield* diagnostics.signal({
+          pid: input.pid,
+          startTimeMs: input.startTimeMs,
+          signal: input.signal,
+        });
+        return {
+          pid: result.pid,
+          signal: result.signal,
+          signaled: result.signaled,
+          message: Option.getOrNull(result.message),
+        };
+      }),
+    {
+      action: "signal processes in this environment",
+      fullAccessRequired:
+        "Signaling processes requires a live full-access/default calling thread or a full-access client.",
+    },
   ),
   t3_environment_preferences_update: McpToolAccess.writesEnvironment((patch, check) =>
     Effect.gen(function* () {
