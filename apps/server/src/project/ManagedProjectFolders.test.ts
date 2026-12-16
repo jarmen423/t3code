@@ -96,6 +96,7 @@ const withScratch = <A, E>(
     | ManagedProjectFolders.ManagedProjectFolders
     | ProjectService.ProjectService
     | ServerSettings.ServerSettingsService
+    | GitWorkflow.GitWorkflowService
     | NodeServices.NodeServices
     | Scope.Scope
   >,
@@ -280,6 +281,30 @@ it.effect("gives each Scratch thread its own folder, named from its message", ()
       assert.match(path.basename(accented), /^\d{4}-\d{2}-\d{2}-tim-kiem-skill-/);
     }),
   ),
+);
+
+it.effect(
+  "does not give a Scratch thread a folder inside a repository that contains the data folder",
+  () =>
+    withScratch(({ baseDir }) =>
+      Effect.gen(function* () {
+        const scratch = yield* ManagedProjectFolders.ManagedProjectFolders;
+        const gitWorkflow = yield* GitWorkflow.GitWorkflowService;
+        const { projectId } = yield* scratch.ensureScratchProject;
+        // Someone runs `git init` in a folder above the data folder, such as the home folder.
+        yield* git(baseDir, ["init", "--quiet"]);
+
+        const folder = yield* scratch.folderForThread({
+          projectId,
+          threadId: ThreadId.make("thread-after-home-git-init"),
+          text: "Summarize this",
+        });
+
+        if (Option.isSome(folder)) {
+          assert.notEqual(yield* gitWorkflow.repositoryRoot(folder.value), baseDir);
+        }
+      }),
+    ),
 );
 
 it.effect("leaves threads in other projects alone", () =>
@@ -516,51 +541,60 @@ it.effect("preserves an owned named project folder when interrupted after commit
   }),
 );
 
-it.effect("creates named projects under addProjectBaseDirectory when configured, and falls back otherwise", () =>
-  withScratch(({ baseDir }) =>
-    withGitEnv(
-      TEST_IDENTITY,
-      Effect.gen(function* () {
-        const folders = yield* ManagedProjectFolders.ManagedProjectFolders;
-        const serverSettings = yield* ServerSettings.ServerSettingsService;
-        const fileSystem = yield* FileSystem.FileSystem;
-        const path = yield* Path.Path;
-        const defaultRoot = path.resolve(baseDir, "projects");
-        const customRoot = path.join(baseDir, "custom-code");
-        const home = yield* HostProcess.HomeDirectory;
+it.effect(
+  "creates named projects under addProjectBaseDirectory when configured, and falls back otherwise",
+  () =>
+    withScratch(({ baseDir }) =>
+      withGitEnv(
+        TEST_IDENTITY,
+        Effect.gen(function* () {
+          const folders = yield* ManagedProjectFolders.ManagedProjectFolders;
+          const serverSettings = yield* ServerSettings.ServerSettingsService;
+          const fileSystem = yield* FileSystem.FileSystem;
+          const path = yield* Path.Path;
+          const defaultRoot = path.resolve(baseDir, "projects");
+          const customRoot = path.join(baseDir, "custom-code");
+          const home = yield* HostProcess.HomeDirectory;
 
-        assert.equal(
-          ManagedProjectFolders.resolveNamedProjectsRoot("", defaultRoot, path, home),
-          defaultRoot,
-        );
-        assert.equal(
-          ManagedProjectFolders.resolveNamedProjectsRoot("relative/path", defaultRoot, path, home),
-          defaultRoot,
-        );
-        assert.equal(
-          ManagedProjectFolders.resolveNamedProjectsRoot("/", defaultRoot, path, home),
-          defaultRoot,
-        );
-        assert.equal(
-          ManagedProjectFolders.resolveNamedProjectsRoot(
-            path.parse(baseDir).root,
+          assert.equal(
+            ManagedProjectFolders.resolveNamedProjectsRoot("", defaultRoot, path, home),
             defaultRoot,
-            path,
-            home,
-          ),
-          defaultRoot,
-        );
-        assert.equal(
-          ManagedProjectFolders.resolveNamedProjectsRoot("~/sub", defaultRoot, path, home),
-          path.resolve(path.join(home, "sub")),
-        );
+          );
+          assert.equal(
+            ManagedProjectFolders.resolveNamedProjectsRoot(
+              "relative/path",
+              defaultRoot,
+              path,
+              home,
+            ),
+            defaultRoot,
+          );
+          assert.equal(
+            ManagedProjectFolders.resolveNamedProjectsRoot("/", defaultRoot, path, home),
+            defaultRoot,
+          );
+          assert.equal(
+            ManagedProjectFolders.resolveNamedProjectsRoot(
+              path.parse(baseDir).root,
+              defaultRoot,
+              path,
+              home,
+            ),
+            defaultRoot,
+          );
+          assert.equal(
+            ManagedProjectFolders.resolveNamedProjectsRoot("~/sub", defaultRoot, path, home),
+            path.resolve(path.join(home, "sub")),
+          );
 
-        yield* serverSettings.updateSettings({ addProjectBaseDirectory: `${customRoot}${path.sep}` });
-        const created = yield* folders.createNamedProject({ name: "My App" });
-        assert.equal(created.workspaceRoot, path.join(customRoot, "my-app"));
-        assert.isTrue(yield* fileSystem.exists(created.workspaceRoot));
-        assert.isFalse(yield* fileSystem.exists(path.join(defaultRoot, "my-app")));
-      }),
+          yield* serverSettings.updateSettings({
+            addProjectBaseDirectory: `${customRoot}${path.sep}`,
+          });
+          const created = yield* folders.createNamedProject({ name: "My App" });
+          assert.equal(created.workspaceRoot, path.join(customRoot, "my-app"));
+          assert.isTrue(yield* fileSystem.exists(created.workspaceRoot));
+          assert.isFalse(yield* fileSystem.exists(path.join(defaultRoot, "my-app")));
+        }),
+      ),
     ),
-  ),
 );
